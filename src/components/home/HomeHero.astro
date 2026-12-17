@@ -1,87 +1,58 @@
 ---
 // src/components/home/HomeHero.astro
-// Fase 1 del hero "La transformación" (spec 2026-12-17-hero-home-transformacion-design.md):
-// mensaje centrado en lo que hacemos, selector "¿Qué te pasa hoy?" y franja de prueba.
-// El visual es HeroTransform (fase 2: "Después" estático, "Antes | Después" con movimiento reducido);
-// el selector elige qué escenario muestra.
+// Hero del home: directo y corto. Un título, una línea de apoyo, dos acciones, el visual que transforma casos
+// reales (HeroTransform) y la franja de prueba.
+// Fondo: grilla de cuadros que titilan (src/scripts/blinking-squares.ts, WebGL2), densa hacia el visual y vacía
+// detrás del texto. El visual le envía ondas (`ht:pulse`) cada vez que transforma un caso.
+// Spec: docs/superpowers/specs/2026-12-17-hero-home-transformacion-design.md
 import HeroTransform from './HeroTransform.astro';
 import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
-import { whatsappLink, empresa } from '../../data/site';
+import { whatsappLink } from '../../data/site';
 import { heroEscenarios, heroPrueba } from '../../data/heroEscenarios';
 
-const inicial = heroEscenarios[0];
+const titulo = ['Convertimos', 'tu', 'operación', 'en'];
 ---
 
 <section class="hero" data-hero>
-  <div class="blueprint"></div>
-  <!-- Fondo de puntos que se ordena (src/scripts/dot-grid.ts). Solo escritorio con puntero fino y con movimiento. -->
-  <canvas class="hero-dots" aria-hidden="true" data-hero-dots></canvas>
+  <canvas class="hero-squares" aria-hidden="true" data-hero-squares></canvas>
   <div class="hero-aura" aria-hidden="true"></div>
 
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow eyebrow--plain" data-reveal>{empresa.eslogan}</p>
-
-      <h1 class="display hero-title" data-split>
-        Convertimos cómo trabaja tu empresa en <span class="gradient-text">software que funciona.</span>
+      <h1 class="display hero-title" data-hero-title>
+        {titulo.map((w) => (<><span class="w"><span class="w-in">{w}</span><i class="w-block" aria-hidden="true"></i></span>{' '}</>))}
+        <span class="w"><span class="w-in gradient-text">software.</span><i class="w-block" aria-hidden="true"></i></span><span class="hero-caret" aria-hidden="true"></span>
       </h1>
 
-      <p class="lead" data-reveal data-reveal-delay="0.15">
-        Si hoy tu negocio vive entre hojas de Excel, chats y papel, lo convertimos en una plataforma web, una app, un bot o un
-        sistema con IA, diseñado alrededor de tus procesos y entregado funcionando.
-      </p>
+      <p class="lead hero-lead" data-hero-in>Apps, plataformas web e IA a la medida. Entregadas funcionando.</p>
 
-      <div class="hero-actions" data-reveal data-reveal-delay="0.25">
+      <div class="hero-actions" data-hero-in>
         <Button href="/contacto" icon="arrow" magnetic track="hero_diagnostico">Agenda un diagnóstico</Button>
-        <Button href={whatsappLink()} variant="secondary" iconStart="whatsapp" external track="hero_whatsapp">Escríbenos por WhatsApp</Button>
+        <Button href={whatsappLink()} variant="secondary" iconStart="whatsapp" external track="hero_whatsapp">WhatsApp</Button>
       </div>
     </div>
 
-    <div class="hero-visual" data-reveal data-reveal-delay="0.1">
+    <div class="hero-visual" data-hero-in>
       <HeroTransform />
-    </div>
-
-    <div class="hero-pains" data-reveal data-reveal-delay="0.35">
-      <p class="pains-title" id="hero-pains-title">¿Qué te pasa hoy?</p>
-      <div class="pains" role="group" aria-labelledby="hero-pains-title">
+      <div class="pains" role="group" aria-label="Elige un caso">
         {heroEscenarios.map((e, i) => (
           <button
             type="button"
             class:list={['pain', { 'is-on': i === 0 }]}
             data-pain={i}
-            data-id={e.id}
             data-track="hero_dolor"
             data-track-dolor={e.id}
-            data-solucion={e.solucion}
-            data-servicio={e.servicio}
-            data-evidencia={e.evidencia}
             aria-pressed={i === 0 ? 'true' : 'false'}
           >
             {e.dolor}
           </button>
         ))}
       </div>
-      <p class="pain-answer" aria-live="polite">
-        <span class="pain-answer-text">
-          Lo convertimos en <b data-pain-solucion>{inicial.solucion}</b>. <span class="pain-proof">Ya funciona en <span data-pain-evidencia>{inicial.evidencia}</span>.</span>
-        </span>
-        <a
-          class="pain-link"
-          href={inicial.servicio}
-          data-pain-link
-          data-track="hero_ver_servicio"
-          data-track-dolor={inicial.id}
-          data-track-servicio={inicial.servicio}
-        >
-          Ver cómo lo hacemos <Icon name="arrow" size={14} />
-        </a>
-      </p>
     </div>
   </div>
 
   <div class="container">
-    <div class="hero-proof" data-reveal data-reveal-delay="0.45">
+    <div class="hero-proof" data-hero-in>
       <span class="proof-label mono">En operación en</span>
       <ul class="proof-list">
         {heroPrueba.map((p) => (
@@ -93,40 +64,54 @@ const inicial = heroEscenarios[0];
 </section>
 
 <script>
-  import { reduceMotion, finePointer } from '../../scripts/env';
+  import { gsap } from 'gsap';
+  import { reduceMotion } from '../../scripts/env';
 
-  // El selector elige el escenario que muestra el visual.
   document.querySelectorAll<HTMLElement>('[data-hero]').forEach((hero) => {
     const pains = Array.from(hero.querySelectorAll<HTMLButtonElement>('[data-pain]'));
-    const solucion = hero.querySelector<HTMLElement>('[data-pain-solucion]')!;
-    const evidencia = hero.querySelector<HTMLElement>('[data-pain-evidencia]')!;
-    const link = hero.querySelector<HTMLAnchorElement>('[data-pain-link]')!;
     const visual = hero.querySelector<HTMLElement>('[data-ht]');
+    const conMovimiento = !reduceMotion && document.documentElement.classList.contains('js');
 
-    const select = (btn: HTMLButtonElement) => {
-      pains.forEach((p) => {
-        p.classList.toggle('is-on', p === btn);
-        p.setAttribute('aria-pressed', String(p === btn));
+    // Los botones eligen el caso; el visual también avisa cuando avanza solo, y los botones lo siguen.
+    const marcar = (index: number) =>
+      pains.forEach((p, i) => {
+        p.classList.toggle('is-on', i === index);
+        p.setAttribute('aria-pressed', String(i === index));
       });
-      solucion.textContent = btn.dataset.solucion ?? '';
-      evidencia.textContent = btn.dataset.evidencia ?? '';
-      link.href = btn.dataset.servicio ?? '/servicios';
-      link.dataset.trackServicio = btn.dataset.servicio ?? '';
-      link.dataset.trackDolor = btn.dataset.id ?? '';
-    };
-
     pains.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        select(btn);
-        visual?.dispatchEvent(new CustomEvent('ht:goto', { detail: { index: Number(btn.dataset.pain) } }));
-      })
+      btn.addEventListener('click', () => visual?.dispatchEvent(new CustomEvent('ht:goto', { detail: { index: Number(btn.dataset.pain) } })))
     );
+    visual?.addEventListener('ht:goto', (e) => marcar((e as CustomEvent<{ index: number }>).detail.index));
+    hero.addEventListener('ht:paused', (e) => hero.classList.toggle('is-paused', (e as CustomEvent<{ paused: boolean }>).detail.paused));
 
-    // Fondo de puntos: se descarga solo donde se va a ver (escritorio, puntero fino, con movimiento).
-    const canvas = hero.querySelector<HTMLCanvasElement>('[data-hero-dots]');
-    const escritorio = window.matchMedia('(min-width: 1025px)').matches;
-    if (canvas && escritorio && finePointer && !reduceMotion && document.documentElement.classList.contains('js')) {
-      import('../../scripts/dot-grid').then(({ initDotGrid }) => initDotGrid(canvas, hero));
+    // Título: cada palabra la destapa un bloque de color que pasa, como un cursor que la escribe.
+    // El resto del hero entra en la misma línea de tiempo (no espera al scroll: está a la vista desde el inicio).
+    if (conMovimiento) {
+      const words = hero.querySelectorAll<HTMLElement>('[data-hero-title] .w');
+      const tl = gsap.timeline({ delay: 0.15 });
+      tl.fromTo('[data-hero-in]', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1 }, 0.35);
+      words.forEach((w, i) => {
+        const block = w.querySelector('.w-block');
+        const inner = w.querySelector('.w-in');
+        const at = i * 0.11;
+        tl.fromTo(block, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.22, ease: 'power3.in' }, at);
+        tl.set(inner, { opacity: 1 }, at + 0.22);
+        tl.to(block, { scaleX: 0, transformOrigin: '100% 50%', duration: 0.3, ease: 'power3.out' }, at + 0.22);
+      });
+    }
+
+    // Fondo de cuadros: en cualquier pantalla con WebGL2. Con movimiento reducido queda un solo cuadro quieto.
+    const canvas = hero.querySelector<HTMLCanvasElement>('[data-hero-squares]');
+    if (canvas && document.documentElement.classList.contains('js')) {
+      const ancho = window.matchMedia('(min-width: 1025px)');
+      import('../../scripts/blinking-squares').then(({ initBlinkingSquares }) =>
+        initBlinkingSquares(canvas, hero, {
+          // Escritorio: llena hacia la derecha (el visual). Móvil: hacia abajo a la derecha.
+          direccion: () => (ancho.matches ? [1, 0.12] : [0.45, -0.9]),
+          celda: () => (ancho.matches ? 18 : 14),
+          quieto: reduceMotion,
+        })
+      );
     }
   });
 </script>
@@ -139,7 +124,7 @@ const inicial = heroEscenarios[0];
     flex-direction: column;
     justify-content: center;
     gap: clamp(2rem, 1.5rem + 2vw, 3rem);
-    padding: calc(var(--nav-height) + 2.5rem) 0 2.5rem;
+    padding: calc(var(--nav-height) + 2rem) 0 2.5rem;
     overflow: hidden;
     /* clip: el aura no deja que el foco o un scrollIntoView desplacen el hero de lado */
     overflow: clip;
@@ -155,83 +140,108 @@ const inicial = heroEscenarios[0];
     background: radial-gradient(closest-side, rgba(var(--accent-rgb), 0.14), transparent 70%);
     pointer-events: none;
   }
-  .hero-dots {
+  .hero-squares {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.8s var(--ease-out);
-    mask-image: radial-gradient(ellipse 100% 95% at 55% 40%, #000 45%, transparent 90%);
+    transition: opacity 1.2s var(--ease-out);
+    /* Se apaga bajo la barra de navegación y al pie del hero. */
+    mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 82%, transparent 100%);
   }
-  .hero.has-dots .hero-dots { opacity: 1; }
-  .blueprint { transition: opacity 0.8s var(--ease-out); }
-  .hero.has-dots .blueprint { opacity: 0; }
+  .hero.has-squares .hero-squares { opacity: 1; }
   .hero-grid {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    grid-template-areas:
-      'copy visual'
-      'copy pains';
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: center;
     column-gap: clamp(2.5rem, 2rem + 3vw, 5rem);
-    row-gap: 1.75rem;
+    row-gap: 2.5rem;
   }
   .hero-copy {
-    grid-area: copy;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.4rem;
+    gap: 1.5rem;
   }
-  .hero-visual { grid-area: visual; align-self: end; }
-  .hero-pains { grid-area: pains; align-self: start; }
+  .hero-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
 
+  /* ---------- Título ---------- */
   .hero-title {
-    font-size: clamp(2.4rem, 1.4rem + 2.9vw, 3.9rem);
+    font-size: clamp(2.7rem, 1.5rem + 3.8vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
-  .hero-copy .lead {
-    max-width: 46ch;
+  .w {
+    position: relative;
+    display: inline-block;
+  }
+  .w-block {
+    position: absolute;
+    inset: 0.08em -0.04em 0.02em;
+    background: var(--accent);
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+  /* Con JS y movimiento, las palabras y el resto del hero esperan su entrada. Si el JS falla, html.js se retira
+     y todo se ve. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .w-in,
+    :global(html.js) [data-hero-in] { opacity: 0; }
+  }
+  /* Cursor cuadrado al final: el mismo cuadro del fondo, titilando. */
+  .hero-caret {
+    display: inline-block;
+    width: 0.42em;
+    height: 0.42em;
+    margin-left: 0.12em;
+    background: var(--accent-text);
+    box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.8);
+    vertical-align: 0.05em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-caret { animation: caret 1.1s steps(1) infinite; }
+    .hero.is-paused .hero-caret { animation-play-state: paused; }
+  }
+  @keyframes caret {
+    50% { opacity: 0; }
+  }
+
+  .hero-lead {
+    max-width: 34ch;
+    color: var(--text-muted);
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
   }
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 0.25rem;
   }
 
-  /* ---------- ¿Qué te pasa hoy? ---------- */
-  .hero-pains {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-  .pains-title {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-subtle);
-  }
+  /* ---------- Casos ---------- */
   .pains {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.4rem;
   }
   .pain {
     min-height: 44px;
-    padding: 0.55rem 1rem;
+    padding: 0.5rem 0.8rem;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-pill);
-    background: var(--surface-1);
+    background: rgba(11, 11, 18, 0.75);
     color: var(--text-muted);
-    font-size: var(--text-small);
+    font-size: 0.875rem;
+    white-space: nowrap;
     line-height: 1.25;
-    text-align: left;
     transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
   }
   .pain:hover {
@@ -241,34 +251,12 @@ const inicial = heroEscenarios[0];
   .pain.is-on {
     color: var(--text);
     border-color: var(--accent);
-    background: var(--accent-soft);
+    background: rgba(var(--accent-rgb), 0.18);
   }
   .pain:focus-visible {
     outline: 2px solid var(--accent-text);
     outline-offset: 3px;
   }
-  .pain-answer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 1rem;
-    row-gap: 0.35rem;
-    max-width: 52ch;
-    color: var(--text-muted);
-    font-size: var(--text-small);
-    line-height: 1.55;
-  }
-  .pain-answer b { color: var(--text); font-weight: 500; }
-  .pain-proof { color: var(--text-subtle); }
-  .pain-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: var(--accent-text);
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .pain-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
   /* ---------- Franja de prueba ---------- */
   .hero-proof {
@@ -302,10 +290,7 @@ const inicial = heroEscenarios[0];
   .proof-list a:hover { color: var(--text); }
 
   @media (max-width: 1024px) {
-    .hero-grid {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'copy' 'visual' 'pains';
-    }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
     .hero-visual {
       max-width: 640px;
       width: 100%;
@@ -331,8 +316,6 @@ const inicial = heroEscenarios[0];
   }
   @media (max-width: 520px) {
     .hero-actions { width: 100%; }
-    .hero-actions :global(.btn) {
-      width: 100%;
-    }
+    .hero-actions :global(.btn) { flex: 1 1 auto; }
   }
 </style>

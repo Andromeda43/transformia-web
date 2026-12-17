@@ -5,27 +5,23 @@
 //
 // Dos modos:
 //   - Con JS y movimiento: arranca en el "Antes" y src/scripts/hero-transform.ts (cargado solo cuando el
-//     visual entra en pantalla) anima Diagnóstico → Arquitectura → Construcción → Operación con GSAP.
+//     visual entra en pantalla) lo transforma cuadro por cuadro en el "Después" y recorre los escenarios.
 //   - Con prefers-reduced-motion, ?sinmovimiento o sin JS: "Antes | Después" estático, lado a lado (o apilado
 //     en pantallas angostas), y el cambio de escenario es un fundido.
 //
-// API por eventos sobre [data-ht]: escucha `ht:goto` { index } para cambiar de escenario.
+// API por eventos sobre [data-ht]: `ht:goto` { index, auto? } cambia de escenario (lo envían los botones del hero
+// y la animación cuando avanza sola).
 // El tamaño de la letra escala con el ancho del componente (cqw): la composición es la misma en cualquier ancho.
 import Icon from '../ui/Icon.astro';
 import { heroEscenarios } from '../../data/heroEscenarios';
 
-const fases = ['Diagnóstico', 'Arquitectura', 'Construcción', 'Operación'];
+const inicial = heroEscenarios[0];
 const barras = [46, 58, 52, 71, 64, 83, 90, 78];
 ---
 
 <div class="ht" data-ht>
   <div class="ht-stage">
     <div class="ht-glow" aria-hidden="true"></div>
-
-    <!-- Arquitectura: conexiones entre los datos ya ordenados (grilla 2 × 2, ver CELDAS en hero-transform.ts) -->
-    <svg class="ht-links" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true" data-ht-links>
-      <path d="M28 22.4H72" /><path d="M28 22.4V52.8" /><path d="M72 22.4V52.8" /><path d="M28 52.8H72" /><path d="M28 22.4L72 52.8" />
-    </svg>
 
     {heroEscenarios.map((e, i) => (
       <div class:list={['ht-scene', `ht-scene--${e.id}`, { 'is-active': i === 0 }]} data-ht-scene aria-hidden="true">
@@ -39,7 +35,6 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
               data-ht-frag
               data-rot={f.rot}
             >
-              <span class="frag-field mono" data-ht-field={f.campo}>{f.campo}</span>
               {f.tipo === 'archivo' && (<><span class="f-xls">X</span><span class="mono">{f.texto}</span></>)}
               {f.tipo === 'celda' && (
                 <span class="f-grid">
@@ -162,18 +157,22 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
       </div>
     ))}
 
-    <!-- Diagnóstico: línea de escaneo del plano técnico -->
-    <span class="ht-scan" aria-hidden="true" data-ht-scan></span>
+    <!-- Transición: los cuadros cubren el "Antes" y se apagan revelando el "Después" (hero-transform.ts) -->
+    <canvas class="ht-pixels" aria-hidden="true" data-ht-pixels></canvas>
   </div>
 
   <div class="ht-foot">
-    <ol class="ht-phases" aria-hidden="true">
-      {fases.map((f, i) => (
-        <li class:list={['ht-phase', 'is-done', { 'is-live': i === fases.length - 1 }]} data-ht-phase>
-          <i></i><span>{f}</span>
-        </li>
-      ))}
-    </ol>
+    <a
+      class="ht-result"
+      href={inicial.servicio}
+      data-ht-result
+      data-track="hero_ver_servicio"
+      data-track-dolor={inicial.id}
+      data-track-servicio={inicial.servicio}
+    >
+      <span data-ht-result-text>{inicial.resultado}</span>
+      <Icon name="arrow" size={14} />
+    </a>
     <!-- WCAG 2.2.2: el visual sigue moviéndose en vivo, así que se puede pausar. Solo aparece si hay animación. -->
     <button type="button" class="ht-pause" data-ht-pause data-track="hero_pausa" aria-pressed="false" aria-label="Pausar animación" title="Pausar animación" hidden>
       <svg class="i-pause" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
@@ -191,13 +190,22 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
   document.querySelectorAll<HTMLElement>('[data-ht]').forEach((root) => {
     const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-ht-scene]'));
     const desc = root.querySelector<HTMLElement>('[data-ht-desc]');
+    const result = root.querySelector<HTMLAnchorElement>('[data-ht-result]');
+    const resultText = root.querySelector<HTMLElement>('[data-ht-result-text]');
     let current = 0;
 
     root.addEventListener('ht:goto', (e) => {
       const index = (e as CustomEvent<{ index: number }>).detail.index;
       if (!scenes[index] || index === current) return;
       current = index;
-      if (desc) desc.textContent = heroEscenarios[index].descripcion;
+      const esc = heroEscenarios[index];
+      if (desc) desc.textContent = esc.descripcion;
+      if (result && resultText) {
+        resultText.textContent = esc.resultado;
+        result.href = esc.servicio;
+        result.dataset.trackDolor = esc.id;
+        result.dataset.trackServicio = esc.servicio;
+      }
       // Con la animación cargada, ella hace el cambio; si no, es un fundido por CSS.
       if (root.dataset.htAnimated === undefined) scenes.forEach((s, j) => s.classList.toggle('is-active', j === index));
     });
@@ -239,12 +247,14 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
     aspect-ratio: 1 / 0.8;
     font-size: clamp(8px, 2cqw, 13px);
   }
+  /* Calma el fondo de cuadros detrás del visual y le da un halo de marca. */
   .ht-glow {
     position: absolute;
-    inset: 6% 8% 0;
+    inset: -8% -10%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(var(--accent-rgb), 0.22), transparent 72%);
-    filter: blur(30px);
+    background:
+      radial-gradient(closest-side, rgba(var(--accent-rgb), 0.16), transparent 70%),
+      radial-gradient(closest-side, var(--bg) 55%, transparent);
     pointer-events: none;
   }
   .ht-scene {
@@ -266,14 +276,12 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
   :global(html:not(.js)) .ht-before { inset: 6% auto 0 0; width: 38%; }
   :global(html:not(.js)) .ht-after { opacity: 1; visibility: visible; transform: scale(0.62); transform-origin: 100% 50%; }
   :global(html:not(.js)) .ht-tag--after { font-size: 1.3em; }
-  :global(html:not(.js)) .ht-links,
-  :global(html:not(.js)) .ht-scan { display: none; }
+  :global(html:not(.js)) .ht-pixels { display: none; }
   @media (prefers-reduced-motion: reduce) {
     .ht-before { inset: 6% auto 0 0; width: 38%; }
     .ht-after { opacity: 1; visibility: visible; transform: scale(0.62); transform-origin: 100% 50%; }
     .ht-tag--after { font-size: 1.3em; }
-    .ht-links,
-    .ht-scan { display: none; }
+    .ht-pixels { display: none; }
   }
   @container (max-width: 480px) {
     :global(html:not(.js)) .ht-before { inset: 0 0 auto; width: 100%; height: 40%; }
@@ -313,38 +321,8 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
   }
   .ht.is-paused :is(.ht-tag--after i, .live i) { animation-play-state: paused; }
 
-  /* ---------- Diagnóstico y arquitectura ---------- */
-  .ht-scan {
-    position: absolute;
-    left: -2%;
-    right: -2%;
-    top: 0;
-    z-index: 4;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent-text) 20%, #fff 50%, var(--accent-text) 80%, transparent);
-    box-shadow: 0 0 18px 2px rgba(var(--accent-rgb), 0.6);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .ht-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .ht-links path { fill: none; stroke: rgba(var(--accent-rgb), 0.7); stroke-width: 1.5; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; opacity: 0; }
-  .frag-field {
-    position: absolute;
-    top: -1.1em;
-    left: 0.6em;
-    z-index: 1;
-    padding: 0.2em 0.65em;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
-    color: #fff;
-    font-size: 0.72em;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    opacity: 0;
-    box-shadow: 0 6px 16px -6px rgba(var(--accent-rgb), 0.9);
-  }
-  .frag { outline: 1px dashed transparent; outline-offset: 4px; transition: outline-color var(--dur) var(--ease-out); }
-  .frag.is-read { outline-color: rgba(var(--accent-rgb), 0.8); }
+  /* ---------- Transición cuadro por cuadro ---------- */
+  .ht-pixels { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
 
   /* ---------- Fragmentos del "Antes" ---------- */
   .frag {
@@ -597,8 +575,28 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
   .a-sync b { font-size: 0.9em; }
   .a-sync em { font-style: normal; font-size: 0.72em; color: var(--text-muted); }
 
-  /* ---------- Fases y pausa ---------- */
-  .ht-foot { display: flex; align-items: center; gap: 1rem; }
+  /* ---------- Resultado y pausa ---------- */
+  .ht-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .ht-result {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.95rem 0.55rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(var(--signal-rgb), 0.35);
+    background: rgba(var(--signal-rgb), 0.08);
+    color: var(--signal);
+    font-size: var(--text-small);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background var(--dur-fast), border-color var(--dur-fast);
+  }
+  .ht-result::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: ht-pulse 2s ease-in-out infinite; }
+  .ht-result:hover { background: rgba(var(--signal-rgb), 0.14); border-color: rgba(var(--signal-rgb), 0.6); }
+  .ht-result:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+  .ht-result :global(svg) { transition: transform var(--dur-fast) var(--ease-out); }
+  .ht-result:hover :global(svg) { transform: translateX(3px); }
+  .ht.is-paused .ht-result::before { animation-play-state: paused; }
   .ht-pause {
     flex: none;
     display: grid;
@@ -617,53 +615,9 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
   .ht-pause .i-play,
   .ht-pause[aria-pressed='true'] .i-pause { display: none; }
   .ht-pause[aria-pressed='true'] .i-play { display: block; }
-  .ht-phases {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ht-phase {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    font-size: var(--text-label);
-    color: var(--text-muted);
-  }
-  .ht-phase i {
-    position: relative;
-    z-index: 1;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-  /* Línea que une las fases */
-  .ht-phase:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 4px;
-    left: 9px;
-    right: 0;
-    height: 1px;
-    background: rgba(var(--accent-rgb), 0.55);
-  }
-  .ht-phase span { padding-right: 0.4rem; }
-  .ht-phase i { transition: background var(--dur), box-shadow var(--dur); }
-  .ht-phase:not(.is-done) { color: var(--text-subtle); }
-  .ht-phase:not(.is-done) i { background: var(--surface-3); }
-  .ht-phase:not(.is-done):not(:last-child)::after { background: var(--border); }
-  .ht-phase.is-current { color: var(--text); }
-  .ht-phase.is-current i { background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.25); }
-  .ht-phase.is-live { color: var(--signal); }
-  .ht-phase.is-live i { background: var(--signal); box-shadow: 0 0 0 4px rgba(var(--signal-rgb), 0.18); }
 
-  /* Pantallas angostas: menos contenido en el teléfono y etiquetas de fase más pequeñas. */
+  /* Pantallas angostas: menos contenido en el teléfono. */
   @container (max-width: 480px) {
     .a-note { display: none; }
-    .ht-phase { font-size: 0.7rem; }
   }
 </style>

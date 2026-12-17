@@ -241,6 +241,28 @@ Plugins de GSAP nuevos: **`ScrambleTextPlugin` y `DrawSVGPlugin`** (en la fase 3
 - **Mientras no haya eventos:** Web Analytics no muestra de qué página interna llegó cada visita, así que la aproximación es comparar por semana las visitas a `/contacto` con las del home.
 - **Privacidad:** se agregó la sección "Analítica del sitio" en `/privacidad`. Sigue pendiente la revisión legal profesional de esa página.
 
+## Rediseño: cuadros que titilan, menos texto (2026-12-17)
+
+Andrés pidió el fondo "Blinking Squares" de React Bits Pro, animaciones menos genéricas y un hero más directo. Esto reemplaza partes de las fases 1, 3 y 4:
+
+- **Texto:** se quitaron el eyebrow, el párrafo largo, el título "¿Qué te pasa hoy?", la respuesta "Lo convertimos en… Ya funciona en…" y las cuatro fases con nombre (Diagnóstico, Arquitectura…).
+  - H1: "Convertimos tu operación en software."
+  - Una línea de apoyo: "Apps, plataformas web e IA a la medida. Entregadas funcionando."
+  - Botones de caso de 2 o 3 palabras (`dolor`) y una etiqueta de resultado bajo el visual (`resultado`), que enlaza al servicio.
+- **Fondo:** `src/scripts/blinking-squares.ts`, implementación propia en WebGL2 inspirada en el componente; no usa su código.
+  - Cuadros densos hacia el visual, vacíos detrás del texto, titileo por grupos.
+  - El cursor enciende los cuadros cercanos.
+  - Corre a 30 fps como máximo y se detiene fuera de pantalla, con la pestaña oculta o con la pausa.
+  - Con movimiento reducido queda un cuadro quieto. Reemplaza el fondo de puntos de la fase 4 (`dot-grid.ts`, eliminado).
+- **Título:** cada palabra la destapa un bloque morado que pasa, y al final queda un cursor cuadrado que titila.
+- **Visual** (`hero-transform.ts`):
+  1. Los fragmentos caen y tiemblan.
+  2. Una nube de cuadros (2D canvas, mismo lenguaje del fondo) los tapa y lanza una onda al fondo (`ht:pulse`).
+  3. Los cuadros se apagan en barrido y la interfaz se arma pieza por pieza.
+  4. Tras dos "latidos" en vivo, pasa solo al siguiente caso.
+  - Un clic en un caso detiene el avance automático.
+  - Ya no hay escaneo, SVG de conexiones ni ScrambleText/DrawSVG.
+
 ## Decisiones abiertas
 
 1. **H1:** ¿te quedas con "Convertimos cómo trabaja tu empresa en software que funciona." o prefieres una de las alternativas?
