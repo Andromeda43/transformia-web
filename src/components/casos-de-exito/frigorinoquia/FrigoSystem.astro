@@ -13,16 +13,14 @@ import scReporte from '../../../assets/casos-de-exito/frigorinoquia/screenshot-r
 import scDespacho from '../../../assets/casos-de-exito/frigorinoquia/screenshot-despacho-desposte.png';
 import scPesaje from '../../../assets/casos-de-exito/frigorinoquia/screenshot-pesaje.png';
 import scApertura from '../../../assets/casos-de-exito/frigorinoquia/screenshot-apertura.png';
-import fotoEtiqueta from '../../../assets/casos-de-exito/frigorinoquia/foto-etiqueta-zpl-producto-terminado.jpg';
-import fotoImpresora from '../../../assets/casos-de-exito/frigorinoquia/foto-etiqueta-zpl-impresora-test.jpg';
 import webInicio from '../../../assets/casos-de-exito/frigorinoquia/web-inicio.jpg';
 import webDesposte from '../../../assets/casos-de-exito/frigorinoquia/web-desposte.jpg';
 
 const tabs: { icon: IconName; label: string; puntos: string[] }[] = [
   {
     icon: 'smartphone',
-    label: 'App del gerente',
-    puntos: ['La planta completa en el celular, en gráficas', 'Beneficio, rendimientos, canales en planta y cartera', 'Solo lectura: nadie altera datos desde el teléfono'],
+    label: 'Aplicación móvil de control',
+    puntos: ['La operación de la planta en tiempo real, en gráficas', 'Beneficio, rendimiento, canales en planta y cartera', 'Solo lectura: la información no se altera desde el teléfono'],
   },
   {
     icon: 'layout',
@@ -31,26 +29,26 @@ const tabs: { icon: IconName; label: string; puntos: string[] }[] = [
   },
   {
     icon: 'factory',
-    label: 'En planta',
-    puntos: ['El peso se lee directo de la báscula', 'La etiqueta se imprime en el mismo registro', 'Precintos impresos en la SATO desde la web'],
+    label: 'Estaciones en planta',
+    puntos: ['El peso se lee directo de la báscula', 'La etiqueta se imprime en el mismo registro', 'Apertura de lotes y precintos desde el sistema'],
   },
   {
     icon: 'globe',
     label: 'Sitio web',
-    puntos: ['Sitio comercial con fotos reales de la planta', 'Páginas de beneficio, desposte y trazabilidad', 'Dominio propio y SEO desde el primer día'],
+    puntos: ['Sitio comercial con diseño editorial propio', 'Páginas de beneficio, desposte y trazabilidad', 'Dominio propio y SEO desde el primer día'],
   },
 ];
 const phones = [
-  { src: appHoy, alt: 'App del gerente: animales beneficiados hoy frente a la capacidad de la planta' },
-  { src: appRend, alt: 'App del gerente: animales por día de los últimos 30 días con tendencia' },
-  { src: appPlanta, alt: 'App del gerente: canales en planta sin guía de transporte' },
-  { src: appCartera, alt: 'App del gerente: facturado del mes por día, de contado y a crédito' },
+  { src: appHoy, alt: 'Aplicación móvil de control: animales beneficiados hoy frente a la capacidad de la planta' },
+  { src: appRend, alt: 'Aplicación móvil de control: animales por día de los últimos 30 días con tendencia' },
+  { src: appPlanta, alt: 'Aplicación móvil de control: canales en planta sin guía de transporte' },
+  { src: appCartera, alt: 'Aplicación móvil de control: facturado del mes por día, de contado y a crédito' },
 ];
 ---
 
 <section class="section sys" data-sys>
   <div class="container">
-    <SectionHeader eyebrow="El sistema por dentro" title="Así se ve en el día a día." lead="Capturas reales del sistema. La app aparece en modo demostración, con cifras inventadas." />
+    <SectionHeader eyebrow="El sistema por dentro" title="Así se ve en el día a día." lead="Capturas reales del sistema. La aplicación móvil aparece en modo demostración, con cifras de ejemplo." />
 
     <div class="sys-tabs" role="tablist" aria-label="Piezas del sistema" data-reveal>
       {tabs.map((t, i) => (
@@ -103,26 +101,20 @@ const phones = [
             )}
 
             {i === 2 && (
-              <div class="mosaic mosaic--plant">
+              <div class="mosaic">
                 <figure class="shot shot--main" data-sys-anim>
                   <div class="bar"><i></i><i></i><i></i><span class="mono">estación de pesaje</span></div>
                   <Image src={scPesaje} alt="Estación de pesaje con lectura en tiempo real de la báscula" widths={[700, 1100, 1600]} sizes="(max-width: 1000px) 92vw, 760px" loading="lazy" />
                 </figure>
-                <figure class="shot shot--photo" data-sys-anim>
-                  <Image src={fotoImpresora} alt="Impresora imprimiendo etiquetas con datos del pesaje" widths={[300, 560]} sizes="(max-width: 1000px) 30vw, 180px" loading="lazy" />
-                </figure>
-                <figure class="shot shot--photo" data-sys-anim>
-                  <Image src={fotoEtiqueta} alt="Etiqueta impresa sobre producto empacado" widths={[300, 560]} sizes="(max-width: 1000px) 30vw, 180px" loading="lazy" />
-                </figure>
-                <figure class="shot" data-sys-anim>
-                  <Image src={scApertura} alt="Apertura de lote de desposte" widths={[400, 800]} sizes="(max-width: 1000px) 30vw, 370px" loading="lazy" />
+                <figure class="shot shot--wide" data-sys-anim>
+                  <Image src={scApertura} alt="Apertura de lote de desposte" widths={[500, 900, 1400]} sizes="(max-width: 1000px) 92vw, 760px" loading="lazy" />
                   <figcaption>Apertura de lote</figcaption>
                 </figure>
               </div>
             )}
 
             {i === 3 && (
-              <div class="mosaic mosaic--web">
+              <div class="mosaic">
                 <figure class="shot shot--main" data-sys-anim>
                   <div class="bar"><i></i><i></i><i></i><span class="mono">frigorinoquia.com</span></div>
                   <Image src={webInicio} alt="Inicio de frigorinoquia.com con la foto aérea de la planta" widths={[700, 1100, 1600]} sizes="(max-width: 1000px) 92vw, 760px" loading="lazy" />
@@ -156,6 +148,7 @@ const phones = [
   }
   .sys-tab {
     display: inline-flex;
+    text-align: center;
     align-items: center;
     gap: 0.5rem;
     flex: none;
@@ -229,10 +222,8 @@ const phones = [
   .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
   .bar span { margin-inline: auto; padding: 1px 12px; border-radius: 6px; background: var(--bg); font-size: 0.66rem; color: var(--text-subtle); }
 
-  .mosaic--plant { grid-template-columns: 0.55fr 0.55fr 1.4fr; align-items: stretch; }
-  .mosaic--plant .shot--photo :global(img) { height: 100%; object-fit: cover; aspect-ratio: 3 / 4; }
-  .mosaic--plant .shot:last-child { display: flex; align-items: center; }
-  .mosaic--web .shot--wide :global(img) { aspect-ratio: 16 / 5; object-fit: cover; object-position: top; }
+  .shot--wide { grid-column: 1 / -1; }
+  .shot--wide :global(img) { aspect-ratio: 16 / 5; object-fit: cover; object-position: top; }
 
   @media (max-width: 1000px) {
     .sys-panel { grid-template-columns: 1fr; }
@@ -241,6 +232,7 @@ const phones = [
   @media (max-width: 700px) {
     .sys-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: var(--radius-md); }
     .sys-tab { justify-content: center; border-radius: calc(var(--radius-md) - 4px); padding-inline: 0.5rem; font-size: 0.86rem; }
+    .sys-tab :global(svg) { display: none; }
     .phones {
       display: flex;
       overflow-x: auto;
@@ -252,8 +244,6 @@ const phones = [
     }
     .phone { flex: 0 0 62%; scroll-snap-align: center; }
     .phone:nth-child(even) { margin-top: 0; }
-    .mosaic--plant { grid-template-columns: 1fr 1fr; }
-    .mosaic--plant .shot:last-child { grid-column: 1 / -1; }
   }
 </style>
 

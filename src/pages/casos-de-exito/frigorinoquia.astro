@@ -1,10 +1,8 @@
 ---
 // src/pages/casos-de-exito/frigorinoquia.astro — caso a la medida: ecosistema, entregas del mes y el sistema por dentro.
-import { Image } from 'astro:assets';
 import MainLayout from '../../layouts/MainLayout.astro';
 import FrigoHero from '../../components/casos-de-exito/frigorinoquia/FrigoHero.astro';
 import FrigoEcosystem from '../../components/casos-de-exito/frigorinoquia/FrigoEcosystem.astro';
-import FrigoTimeline from '../../components/casos-de-exito/frigorinoquia/FrigoTimeline.astro';
 import FrigoSystem from '../../components/casos-de-exito/frigorinoquia/FrigoSystem.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import Icon from '../../components/ui/Icon.astro';
@@ -12,10 +10,6 @@ import CallToAction from '../../components/CallToAction.astro';
 import { casosDeExito } from '../../data/casosDeExito';
 import { breadcrumbSchema } from '../../lib/seo/breadcrumb';
 
-import fotoRiel from '../../assets/casos-de-exito/frigorinoquia/foto-desposte-riel.jpg';
-import fotoBascula from '../../assets/casos-de-exito/frigorinoquia/foto-bascula-aerea.jpg';
-import fotoEmpaque from '../../assets/casos-de-exito/frigorinoquia/foto-empaque-al-vacio.jpg';
-import fotoCorrales from '../../assets/casos-de-exito/frigorinoquia/foto-corrales.jpg';
 
 const slug = 'frigorinoquia';
 const crumbs = [
@@ -28,26 +22,19 @@ const siguiente = casosDeExito[(idx + 1) % casosDeExito.length];
 
 const resultados = [
   { valor: '9', sufijo: '', label: 'portales web en la nube con un solo login' },
-  { valor: '1', sufijo: '', label: 'app con la planta completa en el celular del gerente' },
+  { valor: '1', sufijo: '', label: 'aplicación móvil de control con la operación en tiempo real' },
   { valor: '0', sufijo: '', label: 'datos escritos dos veces: se registran una vez en la fuente' },
-];
-const fotos = [
-  { src: fotoCorrales, alt: 'Corrales de recepción de ganado en la planta' },
-  { src: fotoRiel, alt: 'Operarios despostando canales en el riel' },
-  { src: fotoBascula, alt: 'Báscula aérea en la sala de desposte' },
-  { src: fotoEmpaque, alt: 'Cortes empacados al vacío' },
 ];
 const stack = ['Supabase', 'PostgreSQL', 'Cloudflare', 'Python', 'React', 'Capacitor', 'Astro', 'GSAP', 'ZPL', 'SATO'];
 ---
 
 <MainLayout
   title="Frigorinoquia — Caso de éxito | Transformia"
-  description="Ecosistema digital para una planta de beneficio en Casanare: estaciones con báscula, 9 portales web, app Android para el gerente y sitio web, sobre una sola base de datos."
+  description="Ecosistema digital para una planta de beneficio en Casanare: estaciones con báscula, 9 portales web, una aplicación móvil de control y sitio web, sobre una sola base de datos."
   jsonLd={[breadcrumbSchema(crumbs, Astro.site!)]}
 >
   <FrigoHero crumbs={crumbs} />
   <FrigoEcosystem />
-  <FrigoTimeline />
   <FrigoSystem />
 
   <section class="section res">
@@ -65,11 +52,6 @@ const stack = ['Supabase', 'PostgreSQL', 'Cloudflare', 'Python', 'React', 'Capac
         ))}
       </dl>
 
-      <div class="res-photos" data-reveal>
-        {fotos.map((f) => (
-          <figure><Image src={f.src} alt={f.alt} widths={[360, 640]} sizes="(max-width: 700px) 50vw, 300px" loading="lazy" /></figure>
-        ))}
-      </div>
 
       <div class="res-stack" data-reveal>
         <span class="mono">Stack</span>
@@ -116,22 +98,6 @@ const stack = ['Supabase', 'PostgreSQL', 'Cloudflare', 'Python', 'React', 'Capac
   .res-stat:nth-child(2) dd { color: var(--signal); }
   .res-stat dt { max-width: 28ch; color: var(--text-muted); }
 
-  .res-photos {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-  .res-photos figure { overflow: hidden; border-radius: var(--radius-md); background: var(--surface-1); }
-  .res-photos :global(img) {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    filter: saturate(0.9);
-    transition: transform 0.6s var(--ease-out, ease), filter 0.6s;
-  }
-  .res-photos figure:hover :global(img) { transform: scale(1.04); filter: saturate(1.05); }
 
   .res-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 2rem; }
   .res-stack > span { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
@@ -171,6 +137,5 @@ const stack = ['Supabase', 'PostgreSQL', 'Cloudflare', 'Python', 'React', 'Capac
   @media (max-width: 800px) {
     .res-stats { grid-template-columns: 1fr; }
     .res-stat, .res-stat + .res-stat { padding: 1.25rem 0; border-left: 0; border-bottom: 1px solid var(--border); }
-    .res-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
