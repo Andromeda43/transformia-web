@@ -3,13 +3,14 @@
 // Visual del hero "La transformación": cada escenario tiene un "Antes" (fragmentos de desorden que el
 // visitante reconoce) y un "Después" (la interfaz ya en operación).
 //
-// Fase 2 (estática): con JS y movimiento se ve solo el "Después" del escenario activo; con
-// prefers-reduced-motion, ?sinmovimiento o sin JS se ve "Antes | Después" lado a lado (o apilado en pantallas
-// angostas). La fase 3 animará el paso de uno a otro con GSAP sobre esta misma estructura.
+// Dos modos:
+//   - Con JS y movimiento: arranca en el "Antes" y src/scripts/hero-transform.ts (cargado solo cuando el
+//     visual entra en pantalla) anima Diagnóstico → Arquitectura → Construcción → Operación con GSAP.
+//   - Con prefers-reduced-motion, ?sinmovimiento o sin JS: "Antes | Después" estático, lado a lado (o apilado
+//     en pantallas angostas), y el cambio de escenario es un fundido.
 //
 // API por eventos sobre [data-ht]: escucha `ht:goto` { index } para cambiar de escenario.
-// Eficiencia: todo es HTML/CSS; el cambio de escenario es un fundido de opacidad. El tamaño de la letra
-// escala con el ancho del componente (cqw), así la composición es la misma en cualquier ancho.
+// El tamaño de la letra escala con el ancho del componente (cqw): la composición es la misma en cualquier ancho.
 import Icon from '../ui/Icon.astro';
 import { heroEscenarios } from '../../data/heroEscenarios';
 
@@ -21,17 +22,24 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
   <div class="ht-stage">
     <div class="ht-glow" aria-hidden="true"></div>
 
+    <!-- Arquitectura: conexiones entre los datos ya ordenados (grilla 2 × 2, ver CELDAS en hero-transform.ts) -->
+    <svg class="ht-links" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true" data-ht-links>
+      <path d="M28 22.4H72" /><path d="M28 22.4V52.8" /><path d="M72 22.4V52.8" /><path d="M28 52.8H72" /><path d="M28 22.4L72 52.8" />
+    </svg>
+
     {heroEscenarios.map((e, i) => (
       <div class:list={['ht-scene', `ht-scene--${e.id}`, { 'is-active': i === 0 }]} data-ht-scene aria-hidden="true">
         {/* ---------- Antes ---------- */}
         <div class="ht-before" data-ht-before>
-          <span class="ht-tag ht-tag--before mono">Antes</span>
+          <span class="ht-tag ht-tag--before mono" data-ht-tag-before>Antes</span>
           {e.antes.map((f) => (
             <div
               class:list={['frag', `frag--${f.tipo}`, f.variante && `frag--${f.variante}`]}
               style={`--x:${f.x}%;--y:${f.y}%;--r:${f.rot}deg`}
               data-ht-frag
+              data-rot={f.rot}
             >
+              <span class="frag-field mono" data-ht-field={f.campo}>{f.campo}</span>
               {f.tipo === 'archivo' && (<><span class="f-xls">X</span><span class="mono">{f.texto}</span></>)}
               {f.tipo === 'celda' && (
                 <span class="f-grid">
@@ -63,7 +71,7 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
 
         {/* ---------- Después ---------- */}
         <div class="ht-after" data-ht-after>
-          <span class="ht-tag ht-tag--after mono"><i></i>Después</span>
+          <span class="ht-tag ht-tag--after mono" data-ht-tag-after><i></i>En operación</span>
 
           {e.despues === 'panel' && (
             <div class="ui ui-panel">
@@ -74,19 +82,19 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
                   <span class="live"><i></i>en vivo</span>
                 </div>
                 <div class="p-kpis">
-                  <div><span>Producido</span><b class="mono">12.480 kg</b></div>
-                  <div><span>Lotes</span><b class="mono">34</b></div>
-                  <div><span>Rendimiento</span><b class="mono">96 %</b></div>
+                  <div data-ht-in><span>Producido</span><b class="mono"><span data-ht-kg>12.480</span> kg</b></div>
+                  <div data-ht-in><span>Lotes</span><b class="mono">34</b></div>
+                  <div data-ht-in><span>Rendimiento</span><b class="mono">96 %</b></div>
                 </div>
                 <div class="p-table">
                   <div class="p-row p-row--head"><span>Lote</span><span>Kilos</span><span>Estado</span></div>
-                  <div class="p-row"><span class="mono">L-0414</span><span class="mono">466</span><em class="st st--run">En proceso</em></div>
-                  <div class="p-row"><span class="mono">L-0413</span><span class="mono">512</span><em class="st st--cold">En frío</em></div>
-                  <div class="p-row"><span class="mono">L-0412</span><span class="mono">480</span><em class="st st--ok">Despachado</em></div>
+                  <div class="p-row" data-ht-in><span class="mono">L-0414</span><span class="mono">466</span><em class="st st--run">En proceso</em></div>
+                  <div class="p-row" data-ht-in><span class="mono">L-0413</span><span class="mono">512</span><em class="st st--cold">En frío</em></div>
+                  <div class="p-row" data-ht-in><span class="mono">L-0412</span><span class="mono">480</span><em class="st st--ok">Despachado</em></div>
                 </div>
                 <div class="p-chart">
                   <span>Kilos por hora</span>
-                  <div class="p-bars">{barras.map((h) => <i style={`--h:${h}%`}></i>)}</div>
+                  <div class="p-bars">{barras.map((h) => <i style={`--h:${h}%`} data-ht-bar></i>)}</div>
                 </div>
               </div>
             </div>
@@ -99,10 +107,10 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
                 <div><b>Distribuidora El Llano</b><em>Asistente de pagos · responde al instante</em></div>
               </div>
               <div class="c-body">
-                <p class="c-msg c-me">Hola, ya pagué el pedido 1042 👇</p>
-                <div class="c-receipt"><span class="mono">Comprobante · Bre-B</span><b class="mono">$ 485.000</b><em>Hoy, 10:42 a. m.</em></div>
-                <div class="c-checks"><span>Monto</span><span>Cuenta</span><span>Fecha</span></div>
-                <p class="c-msg c-ok"><Icon name="check" size={12} strokeWidth={2.6} /> Pago verificado. Tu pedido sale hoy.</p>
+                <p class="c-msg c-me" data-ht-in>Hola, ya pagué el pedido 1042 👇</p>
+                <div class="c-receipt" data-ht-in><span class="mono">Comprobante · Bre-B</span><b class="mono">$ 485.000</b><em>Hoy, 10:42 a. m.</em></div>
+                <div class="c-checks" data-ht-in><span>Monto</span><span>Cuenta</span><span>Fecha</span></div>
+                <p class="c-msg c-ok" data-ht-in data-ht-ok><Icon name="check" size={12} strokeWidth={2.6} /> Pago verificado. Tu pedido sale hoy.</p>
               </div>
             </div>
           )}
@@ -118,15 +126,15 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
                   <span class="mono">Hotel · Yopal, Casanare</span>
                   <b>Atardeceres que no se olvidan.</b>
                 </div>
-                <div class="w-book">
+                <div class="w-book" data-ht-in>
                   <span><em>Llegada</em>14 nov</span>
                   <span><em>Salida</em>16 nov</span>
                   <span><em>Huéspedes</em>2</span>
                   <i>Reservar</i>
                 </div>
               </div>
-              <div class="w-toast"><Icon name="bell" size={12} /><div><b>Nueva reserva</b><em>2 huéspedes · 14 nov</em></div></div>
-              <span class="w-wa"><Icon name="whatsapp" size={16} /></span>
+              <div class="w-toast" data-ht-in data-ht-toast><Icon name="bell" size={12} /><div><b>Nueva reserva</b><em data-ht-toast-text>2 huéspedes · 14 nov</em></div></div>
+              <span class="w-wa" data-ht-in><Icon name="whatsapp" size={16} /></span>
             </div>
           )}
 
@@ -138,14 +146,14 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
                 <div><span class="mono">Finca La Esperanza</span><b>Reporte de campo</b></div>
               </div>
               <ul class="a-list">
-                <li><Icon name="check" size={11} strokeWidth={2.8} /><span>Conteo de animales</span><b class="mono">48</b></li>
-                <li><Icon name="check" size={11} strokeWidth={2.8} /><span>Estado de cercas</span><b>Bien</b></li>
-                <li><Icon name="check" size={11} strokeWidth={2.8} /><span>Fotos</span><span class="a-photos"><i></i><i></i><i></i></span></li>
-                <li><Icon name="check" size={11} strokeWidth={2.8} /><span>Ubicación</span><b>Guardada</b></li>
+                <li data-ht-in><Icon name="check" size={11} strokeWidth={2.8} /><span>Conteo de animales</span><b class="mono">48</b></li>
+                <li data-ht-in><Icon name="check" size={11} strokeWidth={2.8} /><span>Estado de cercas</span><b>Bien</b></li>
+                <li data-ht-in><Icon name="check" size={11} strokeWidth={2.8} /><span>Fotos</span><span class="a-photos"><i></i><i></i><i></i></span></li>
+                <li data-ht-in><Icon name="check" size={11} strokeWidth={2.8} /><span>Ubicación</span><b>Guardada</b></li>
               </ul>
-              <div class="a-note"><span class="mono">Observaciones</span><p>Se reparó la cerca del potrero norte.</p></div>
-              <div class="a-sync">
-                <Icon name="sync" size={13} />
+              <div class="a-note" data-ht-in><span class="mono">Observaciones</span><p>Se reparó la cerca del potrero norte.</p></div>
+              <div class="a-sync" data-ht-in>
+                <span class="a-sync-ico" data-ht-sync><Icon name="sync" size={13} /></span>
                 <div><b>Sincronizado</b><em>Guardado sin señal 9:12 · enviado 9:40</em></div>
               </div>
             </div>
@@ -153,32 +161,59 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
         </div>
       </div>
     ))}
+
+    <!-- Diagnóstico: línea de escaneo del plano técnico -->
+    <span class="ht-scan" aria-hidden="true" data-ht-scan></span>
   </div>
 
-  <ol class="ht-phases" aria-hidden="true">
-    {fases.map((f, i) => (
-      <li class:list={['ht-phase', { 'is-live': i === fases.length - 1 }]}>
-        <i></i><span>{f}</span>
-      </li>
-    ))}
-  </ol>
+  <div class="ht-foot">
+    <ol class="ht-phases" aria-hidden="true">
+      {fases.map((f, i) => (
+        <li class:list={['ht-phase', 'is-done', { 'is-live': i === fases.length - 1 }]} data-ht-phase>
+          <i></i><span>{f}</span>
+        </li>
+      ))}
+    </ol>
+    <!-- WCAG 2.2.2: el visual sigue moviéndose en vivo, así que se puede pausar. Solo aparece si hay animación. -->
+    <button type="button" class="ht-pause" data-ht-pause aria-pressed="false" aria-label="Pausar animación" title="Pausar animación" hidden>
+      <svg class="i-pause" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+      <svg class="i-play" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5Z" /></svg>
+    </button>
+  </div>
 
   <p class="visually-hidden" data-ht-desc>{heroEscenarios[0].descripcion}</p>
 </div>
 
 <script>
   import { heroEscenarios } from '../../data/heroEscenarios';
+  import { reduceMotion } from '../../scripts/env';
 
   document.querySelectorAll<HTMLElement>('[data-ht]').forEach((root) => {
     const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-ht-scene]'));
     const desc = root.querySelector<HTMLElement>('[data-ht-desc]');
+    let current = 0;
 
     root.addEventListener('ht:goto', (e) => {
       const index = (e as CustomEvent<{ index: number }>).detail.index;
-      if (!scenes[index]) return;
-      scenes.forEach((s, j) => s.classList.toggle('is-active', j === index));
+      if (!scenes[index] || index === current) return;
+      current = index;
       if (desc) desc.textContent = heroEscenarios[index].descripcion;
+      // Con la animación cargada, ella hace el cambio; si no, es un fundido por CSS.
+      if (root.dataset.htAnimated === undefined) scenes.forEach((s, j) => s.classList.toggle('is-active', j === index));
     });
+
+    // La animación solo se descarga cuando el visual está por entrar en pantalla.
+    if (reduceMotion || !document.documentElement.classList.contains('js')) return;
+    const io = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const { initHeroTransform } = await import('../../scripts/hero-transform');
+        initHeroTransform(root, current);
+      },
+      { rootMargin: '200px' }
+    );
+    io.observe(root);
   });
 </script>
 
@@ -223,19 +258,22 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
   .ht-before,
   .ht-after { position: absolute; inset: 0; }
 
-  /* Con JS y movimiento, la fase 2 muestra solo el "Después". */
-  .ht-before { display: none; }
-  .ht-tag { display: none; }
+  /* Con JS y movimiento: arranca en el "Antes" a todo el escenario; la animación lleva al "Después". */
+  .ht-after { opacity: 0; visibility: hidden; }
 
   /* ---------- Antes | Después (movimiento reducido, ?sinmovimiento o sin JS) ---------- */
   :global(html:not(.js)) .ht-scene { transition: none; }
-  :global(html:not(.js)) .ht-before { display: block; inset: 6% auto 0 0; width: 38%; }
-  :global(html:not(.js)) .ht-after { transform: scale(0.62); transform-origin: 100% 50%; }
-  :global(html:not(.js)) .ht-tag { display: inline-flex; }
+  :global(html:not(.js)) .ht-before { inset: 6% auto 0 0; width: 38%; }
+  :global(html:not(.js)) .ht-after { opacity: 1; visibility: visible; transform: scale(0.62); transform-origin: 100% 50%; }
+  :global(html:not(.js)) .ht-tag--after { font-size: 1.3em; }
+  :global(html:not(.js)) .ht-links,
+  :global(html:not(.js)) .ht-scan { display: none; }
   @media (prefers-reduced-motion: reduce) {
-    .ht-before { display: block; inset: 6% auto 0 0; width: 38%; }
-    .ht-after { transform: scale(0.62); transform-origin: 100% 50%; }
-    .ht-tag { display: inline-flex; }
+    .ht-before { inset: 6% auto 0 0; width: 38%; }
+    .ht-after { opacity: 1; visibility: visible; transform: scale(0.62); transform-origin: 100% 50%; }
+    .ht-tag--after { font-size: 1.3em; }
+    .ht-links,
+    .ht-scan { display: none; }
   }
   @container (max-width: 480px) {
     :global(html:not(.js)) .ht-before { inset: 0 0 auto; width: 100%; height: 40%; }
@@ -248,9 +286,13 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
     }
   }
 
+  /* Con la animación activa, GSAP controla qué escena se ve (sin fundido por CSS). */
+  [data-ht-animated] .ht-scene { transition: none; }
+
   .ht-tag {
     position: absolute;
     z-index: 2;
+    display: inline-flex;
     align-items: center;
     gap: 0.5em;
     padding: 0.35em 0.8em;
@@ -258,10 +300,51 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
     font-size: 0.8em;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    white-space: nowrap;
   }
   .ht-tag--before { top: -5%; left: 0; color: var(--text-subtle); border: 1px dashed var(--border-strong); }
-  .ht-tag--after { top: 0; right: 0; color: var(--signal); background: rgba(var(--signal-rgb), 0.1); border: 1px solid rgba(var(--signal-rgb), 0.35); font-size: 1.3em; }
-  .ht-tag--after i { width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
+  .ht-tag--after { top: 0; right: 0; z-index: 3; color: var(--signal); background: rgba(var(--signal-rgb), 0.1); border: 1px solid rgba(var(--signal-rgb), 0.35); font-size: 0.9em; }
+  .ht-tag--after i { width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; animation: ht-pulse 2s ease-in-out infinite; }
+
+  /* "En vivo": un pulso suave. Se detiene con la pausa o fuera de pantalla. */
+  @keyframes ht-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(var(--signal-rgb), 0.45); }
+    50% { box-shadow: 0 0 0 0.45em rgba(var(--signal-rgb), 0); }
+  }
+  .ht.is-paused :is(.ht-tag--after i, .live i) { animation-play-state: paused; }
+
+  /* ---------- Diagnóstico y arquitectura ---------- */
+  .ht-scan {
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    top: 0;
+    z-index: 4;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-text) 20%, #fff 50%, var(--accent-text) 80%, transparent);
+    box-shadow: 0 0 18px 2px rgba(var(--accent-rgb), 0.6);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ht-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .ht-links path { fill: none; stroke: rgba(var(--accent-rgb), 0.7); stroke-width: 1.5; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; opacity: 0; }
+  .frag-field {
+    position: absolute;
+    top: -1.1em;
+    left: 0.6em;
+    z-index: 1;
+    padding: 0.2em 0.65em;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.72em;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0;
+    box-shadow: 0 6px 16px -6px rgba(var(--accent-rgb), 0.9);
+  }
+  .frag { outline: 1px dashed transparent; outline-offset: 4px; transition: outline-color var(--dur) var(--ease-out); }
+  .frag.is-read { outline-color: rgba(var(--accent-rgb), 0.8); }
 
   /* ---------- Fragmentos del "Antes" ---------- */
   .frag {
@@ -509,12 +592,33 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
   .a-note .mono { font-size: 0.72em; color: var(--text-subtle); text-transform: uppercase; letter-spacing: 0.08em; }
   .a-note p { margin: 0; color: var(--text-muted); line-height: 1.35; }
   .a-sync { display: flex; align-items: center; gap: 0.7em; margin-top: auto; padding: 0.8em 0.9em; border-radius: 0.8em; background: rgba(var(--signal-rgb), 0.1); border: 1px solid rgba(var(--signal-rgb), 0.35); color: var(--signal); }
+  .a-sync-ico { display: grid; }
   .a-sync div { display: flex; flex-direction: column; line-height: 1.3; }
   .a-sync b { font-size: 0.9em; }
   .a-sync em { font-style: normal; font-size: 0.72em; color: var(--text-muted); }
 
-  /* ---------- Fases ---------- */
+  /* ---------- Fases y pausa ---------- */
+  .ht-foot { display: flex; align-items: center; gap: 1rem; }
+  .ht-pause {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    transition: color var(--dur-fast), border-color var(--dur-fast);
+  }
+  .ht-pause[hidden] { display: none; }
+  .ht-pause:hover { color: var(--text); border-color: rgba(var(--accent-rgb), 0.6); }
+  .ht-pause:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+  .ht-pause svg { fill: currentColor; }
+  .ht-pause .i-play,
+  .ht-pause[aria-pressed='true'] .i-pause { display: none; }
+  .ht-pause[aria-pressed='true'] .i-play { display: block; }
   .ht-phases {
+    flex: 1;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     margin: 0;
@@ -548,6 +652,12 @@ const barras = [46, 58, 52, 71, 64, 83, 90, 78];
     background: rgba(var(--accent-rgb), 0.55);
   }
   .ht-phase span { padding-right: 0.4rem; }
+  .ht-phase i { transition: background var(--dur), box-shadow var(--dur); }
+  .ht-phase:not(.is-done) { color: var(--text-subtle); }
+  .ht-phase:not(.is-done) i { background: var(--surface-3); }
+  .ht-phase:not(.is-done):not(:last-child)::after { background: var(--border); }
+  .ht-phase.is-current { color: var(--text); }
+  .ht-phase.is-current i { background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.25); }
   .ht-phase.is-live { color: var(--signal); }
   .ht-phase.is-live i { background: var(--signal); box-shadow: 0 0 0 4px rgba(var(--signal-rgb), 0.18); }
 

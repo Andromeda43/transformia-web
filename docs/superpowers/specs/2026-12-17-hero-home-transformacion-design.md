@@ -121,8 +121,8 @@ Duración total: **≈ 4,5 s una sola vez al cargar**. Después queda "vivo" en 
 | 0,0 – 0,8 | — | El H1 entra línea por línea (ya existe `data-split`). | `SplitText` (ya en `motion.ts`) |
 | 0,3 – 1,2 | **Antes** | 5 o 6 fragmentos flotan desordenados con leve rotación y deriva: celda de Excel con error, burbuja de WhatsApp, papel, nota adhesiva, nombre de archivo. Etiqueta: `Antes`. | `gsap.from` con `rotation`/`x`/`y` aleatorios (`gsap.utils.random`) + deriva con `yoyo` |
 | 1,2 – 2,0 | **Diagnóstico** | Una línea de escaneo tipo plano técnico barre el área. El texto desordenado de cada fragmento se "descifra" en un campo limpio: `#¡REF!` → `lote`, "¿ya llegó la plata?" → `pago`. | `ScrambleTextPlugin` (efecto "Decrypted Text" de React Bits, hecho con GSAP) |
-| 2,0 – 3,0 | **Arquitectura** | Los fragmentos vuelan a una grilla ordenada y se dibujan las conexiones entre ellos (modelo de datos). | `Flip` (de estado desordenado a grilla) + `DrawSVGPlugin` para las líneas |
-| 3,0 – 4,2 | **Construcción → Operación** | Los nodos se convierten en la interfaz final del escenario. Aparece `● en vivo` y arrancan contadores de ejemplo. Etiqueta: `En operación`. | `Flip` + fundido cruzado; contadores con el `data-count` que ya existe |
+| 2,0 – 3,0 | **Arquitectura** | Los fragmentos vuelan a una grilla ordenada y se dibujan las conexiones entre ellos (modelo de datos). | Tween de `x`/`y`/`rotation` calculado hacia cada celda (FLIP manual, sin el plugin `Flip`) + `DrawSVGPlugin` para las líneas |
+| 3,0 – 4,2 | **Construcción → Operación** | Los nodos se convierten en la interfaz final del escenario. Aparece `● en vivo` y arrancan contadores de ejemplo. Etiqueta: `En operación`. | Convergencia al centro + fundido cruzado; contador propio en el idle del panel |
 | 4,2 → | **Idle** | Una fila se actualiza cada ~4 s y un punto pulsa. Se pausa fuera de pantalla. | `ScrollTrigger` con `onToggle` para pausar/reanudar la línea de tiempo |
 
 **Al hacer clic en un botón de dolor:** el sistema actual se "desarma" en 0,4 s hacia los fragmentos del nuevo escenario y se repite la secuencia (versión corta, ≈ 2,5 s). Si el usuario hace clic durante la animación, se cancela con `timeline.progress(1)` y se arranca la nueva. No hay colas.
@@ -175,7 +175,7 @@ El sitio es Astro **sin React**. Agregar `@astrojs/react` solo para el hero carg
 | Magnet | CTA principal | El `data-magnetic` que ya existe |
 | Logo Loop | Franja de prueba, si crece a más de 6 nombres | El patrón de `StackMarquee.astro` |
 
-Plugins de GSAP nuevos que se importarían: **`Flip`, `ScrambleTextPlugin` y `DrawSVGPlugin`**. Ya están en `node_modules/gsap` y desde GSAP 3.13 son gratuitos, igual que el `SplitText` que ya usamos. Si se copia código de React Bits, hay que revisar antes su licencia.
+Plugins de GSAP nuevos: **`ScrambleTextPlugin` y `DrawSVGPlugin`** (en la fase 3 el movimiento a la grilla se resolvió con tweens de transform, sin `Flip`). El módulo `hero-transform.ts` pesa ~8 KB gzip y se descarga solo cuando el visual entra en pantalla. Ya están en `node_modules/gsap` y desde GSAP 3.13 son gratuitos, igual que el `SplitText` que ya usamos. Si se copia código de React Bits, hay que revisar antes su licencia.
 
 ### 7.2 Archivos
 
