@@ -157,7 +157,7 @@ Se reemplaza la grilla estática `.blueprint` por una **cuadrícula de puntos qu
 ### Movimiento reducido (`prefers-reduced-motion` y `?sinmovimiento`)
 - Sin secuencia: se muestra un **"Antes | Después" estático lado a lado** del escenario activo.
 - Los botones de dolor siguen funcionando: cambian el contenido con un fundido de opacidad.
-- Sin JS: se ve el estado "Después" del primer escenario y los botones funcionan como enlaces a su servicio.
+- Sin JS: se ve el mismo "Antes | Después" del primer escenario (decidido en la fase 2: explica mejor la propuesta que el "Después" solo).
 
 ---
 

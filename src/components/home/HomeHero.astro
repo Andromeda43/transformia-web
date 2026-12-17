@@ -2,9 +2,9 @@
 // src/components/home/HomeHero.astro
 // Fase 1 del hero "La transformación" (spec 2026-12-17-hero-home-transformacion-design.md):
 // mensaje centrado en lo que hacemos, selector "¿Qué te pasa hoy?" y franja de prueba.
-// El visual sigue siendo HeroDevice mientras se construye la animación desorden → sistema;
-// el selector lo controla y, cuando el dispositivo avanza solo, el selector lo acompaña.
-import HeroDevice from './HeroDevice.astro';
+// El visual es HeroTransform (fase 2: "Después" estático, "Antes | Después" con movimiento reducido);
+// el selector elige qué escenario muestra.
+import HeroTransform from './HeroTransform.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import { whatsappLink, empresa } from '../../data/site';
@@ -37,7 +37,7 @@ const inicial = heroEscenarios[0];
     </div>
 
     <div class="hero-visual" data-reveal data-reveal-delay="0.1">
-      <HeroDevice inicio={inicial.pantalla} tabs={false} />
+      <HeroTransform />
     </div>
 
     <div class="hero-pains" data-reveal data-reveal-delay="0.35">
@@ -47,7 +47,7 @@ const inicial = heroEscenarios[0];
           <button
             type="button"
             class:list={['pain', { 'is-on': i === 0 }]}
-            data-pain={e.pantalla}
+            data-pain={i}
             data-solucion={e.solucion}
             data-servicio={e.servicio}
             data-evidencia={e.evidencia}
@@ -81,14 +81,13 @@ const inicial = heroEscenarios[0];
 </section>
 
 <script>
-  // El selector manda en el dispositivo y el dispositivo, cuando avanza solo, actualiza el selector.
-  // Al elegir un dolor, el visual se queda en ese escenario (deja de rotar): el usuario tiene el control.
+  // El selector elige el escenario que muestra el visual.
   document.querySelectorAll<HTMLElement>('[data-hero]').forEach((hero) => {
     const pains = Array.from(hero.querySelectorAll<HTMLButtonElement>('[data-pain]'));
     const solucion = hero.querySelector<HTMLElement>('[data-pain-solucion]')!;
     const evidencia = hero.querySelector<HTMLElement>('[data-pain-evidencia]')!;
     const link = hero.querySelector<HTMLAnchorElement>('[data-pain-link]')!;
-    const device = hero.querySelector<HTMLElement>('[data-dv]');
+    const visual = hero.querySelector<HTMLElement>('[data-ht]');
 
     const select = (btn: HTMLButtonElement) => {
       pains.forEach((p) => {
@@ -103,15 +102,9 @@ const inicial = heroEscenarios[0];
     pains.forEach((btn) =>
       btn.addEventListener('click', () => {
         select(btn);
-        device?.dispatchEvent(new CustomEvent('dv:goto', { detail: { index: Number(btn.dataset.pain), hold: true } }));
+        visual?.dispatchEvent(new CustomEvent('ht:goto', { detail: { index: Number(btn.dataset.pain) } }));
       })
     );
-
-    device?.addEventListener('dv:change', (e) => {
-      const index = (e as CustomEvent<{ index: number }>).detail.index;
-      const btn = pains.find((p) => Number(p.dataset.pain) === index);
-      if (btn) select(btn);
-    });
   });
 </script>
 
