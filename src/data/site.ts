@@ -23,6 +23,16 @@ export function whatsappLink(mensaje = 'Hola, quiero contarles sobre un proyecto
   return `${contacto.whatsappBase}?text=${encodeURIComponent(mensaje)}`;
 }
 
+/**
+ * Analítica: Cloudflare Web Analytics (sin cookies). Pega aquí el token del sitio que da el panel de Cloudflare
+ * (Analytics & Logs → Web Analytics → transformia.dev → "Manage site" → fragmento JS, valor de "token").
+ * El token es público: aparece en el HTML de cada página. Vacío = no se carga nada.
+ * Si activas la inyección automática en Cloudflare, deja este token vacío para no contar doble.
+ */
+export const analitica = {
+  cloudflareToken: '5bba25601c3c4730b31f9a158fac4869',
+} as const;
+
 export const productosExternos = {
   vera: 'https://www.verabotcol.com/',
   feriaApp: 'https://feria-app.com/',

@@ -11,6 +11,7 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import SEO from '../components/SEO.astro';
 import { organizationSchema } from '../lib/seo/organization';
+import { analitica } from '../data/site';
 
 export interface Props {
   title: string;
@@ -62,6 +63,17 @@ const { title, description, image, type, noindex = false, jsonLd = [] } = Astro.
 
     <script>
       import '../scripts/motion';
+      import '../scripts/track';
     </script>
+
+    {/* Cloudflare Web Analytics: solo en producción y si hay token (ver analitica en src/data/site.ts). */}
+    {import.meta.env.PROD && analitica.cloudflareToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: analitica.cloudflareToken })}
+      ></script>
+    )}
   </body>
 </html>

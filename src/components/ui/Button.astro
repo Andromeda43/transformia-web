@@ -9,6 +9,8 @@ interface Props {
   iconStart?: IconName;
   external?: boolean;
   magnetic?: boolean;
+  /** Nombre del evento de analítica al hacer clic (ver src/scripts/track.ts). */
+  track?: string;
   class?: string;
 }
 
@@ -19,6 +21,7 @@ const {
   iconStart,
   external = false,
   magnetic = false,
+  track,
   class: className,
 } = Astro.props;
 ---
@@ -27,6 +30,7 @@ const {
   href={href}
   class:list={['btn', `btn--${variant}`, className]}
   data-magnetic={magnetic ? '0.25' : undefined}
+  data-track={track}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
 >

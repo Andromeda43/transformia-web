@@ -232,10 +232,19 @@ Plugins de GSAP nuevos: **`ScrambleTextPlugin` y `DrawSVGPlugin`** (en la fase 3
 
 ---
 
+## Fase 5: analítica (implementada)
+
+- **Herramienta:** Cloudflare Web Analytics (decisión de 2026-12-17). El dominio ya pasa por Cloudflare, pero la inyección automática no llegó a salir, así que se usa la instalación con fragmento JS: el token está en `analitica.cloudflareToken` (`src/data/site.ts`) y el beacon se carga solo en el build de producción.
+- **Qué mide:** visitas, páginas, referentes, países, dispositivos y Core Web Vitals (LCP, INP, CLS) por página. Con esto se cubren la línea base de visitas al home y la métrica de rendimiento de §9.
+- **Qué NO mide:** eventos propios. Los clics del hero (CTA, WhatsApp, selector) no se ven en Web Analytics. Quedaron declarados con `data-track` y `src/scripts/track.ts` los envía a **Cloudflare Zaraz** (`zaraz.track`) si se activa en el dominio; si no, no hacen nada.
+- **Eventos declarados:** `hero_diagnostico`, `hero_whatsapp`, `hero_dolor { dolor }`, `hero_ver_servicio { dolor, servicio }`, `hero_prueba { caso }`, `hero_pausa`.
+- **Mientras no haya eventos:** Web Analytics no muestra de qué página interna llegó cada visita, así que la aproximación es comparar por semana las visitas a `/contacto` con las del home.
+- **Privacidad:** se agregó la sección "Analítica del sitio" en `/privacidad`. Sigue pendiente la revisión legal profesional de esa página.
+
 ## Decisiones abiertas
 
 1. **H1:** ¿te quedas con "Convertimos cómo trabaja tu empresa en software que funciona." o prefieres una de las alternativas?
 2. **Franja de prueba:** ¿podemos mostrar los **nombres** o **logos** de Frigorinoquia y Colombina en el hero? Ya aparecen como casos en el sitio, pero un logo en el primer pantallazo implica más respaldo y conviene tener su permiso.
-3. **Analítica:** el sitio no tiene ninguna. ¿Instalamos una liviana y respetuosa con la privacidad (por ejemplo, Plausible, Umami o Cloudflare Web Analytics, que encaja con el despliegue actual) antes de lanzar, para tener línea base?
+3. ~~**Analítica:**~~ resuelta: Cloudflare Web Analytics (ver Fase 5). Queda abierto si se activa Zaraz para los eventos del hero.
 4. **Escenarios:** ¿estás de acuerdo con los 4 dolores? ¿Cambiarías alguno por otro más frecuente en tus conversaciones comerciales (por ejemplo, integraciones entre sistemas o bases de datos)?
 5. **Alcance:** ¿lo hacemos completo (fases 1 a 5) o arrancamos con el plan B (concepto D) y dejamos la animación para después?

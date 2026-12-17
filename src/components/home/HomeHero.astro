@@ -33,8 +33,8 @@ const inicial = heroEscenarios[0];
       </p>
 
       <div class="hero-actions" data-reveal data-reveal-delay="0.25">
-        <Button href="/contacto" icon="arrow" magnetic>Agenda un diagnóstico</Button>
-        <Button href={whatsappLink()} variant="secondary" iconStart="whatsapp" external>Escríbenos por WhatsApp</Button>
+        <Button href="/contacto" icon="arrow" magnetic track="hero_diagnostico">Agenda un diagnóstico</Button>
+        <Button href={whatsappLink()} variant="secondary" iconStart="whatsapp" external track="hero_whatsapp">Escríbenos por WhatsApp</Button>
       </div>
     </div>
 
@@ -50,6 +50,9 @@ const inicial = heroEscenarios[0];
             type="button"
             class:list={['pain', { 'is-on': i === 0 }]}
             data-pain={i}
+            data-id={e.id}
+            data-track="hero_dolor"
+            data-track-dolor={e.id}
             data-solucion={e.solucion}
             data-servicio={e.servicio}
             data-evidencia={e.evidencia}
@@ -63,7 +66,14 @@ const inicial = heroEscenarios[0];
         <span class="pain-answer-text">
           Lo convertimos en <b data-pain-solucion>{inicial.solucion}</b>. <span class="pain-proof">Ya funciona en <span data-pain-evidencia>{inicial.evidencia}</span>.</span>
         </span>
-        <a class="pain-link" href={inicial.servicio} data-pain-link>
+        <a
+          class="pain-link"
+          href={inicial.servicio}
+          data-pain-link
+          data-track="hero_ver_servicio"
+          data-track-dolor={inicial.id}
+          data-track-servicio={inicial.servicio}
+        >
           Ver cómo lo hacemos <Icon name="arrow" size={14} />
         </a>
       </p>
@@ -75,7 +85,7 @@ const inicial = heroEscenarios[0];
       <span class="proof-label mono">En operación en</span>
       <ul class="proof-list">
         {heroPrueba.map((p) => (
-          <li><a href={p.href}>{p.nombre}</a></li>
+          <li><a href={p.href} data-track="hero_prueba" data-track-caso={p.nombre}>{p.nombre}</a></li>
         ))}
       </ul>
     </div>
@@ -101,6 +111,8 @@ const inicial = heroEscenarios[0];
       solucion.textContent = btn.dataset.solucion ?? '';
       evidencia.textContent = btn.dataset.evidencia ?? '';
       link.href = btn.dataset.servicio ?? '/servicios';
+      link.dataset.trackServicio = btn.dataset.servicio ?? '';
+      link.dataset.trackDolor = btn.dataset.id ?? '';
     };
 
     pains.forEach((btn) =>
