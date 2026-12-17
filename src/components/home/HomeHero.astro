@@ -1,22 +1,33 @@
 ---
-// src/components/home/HomeHero.astro — titular, una frase, dos botones y el dispositivo que se transforma.
+// src/components/home/HomeHero.astro
+// Fase 1 del hero "La transformación" (spec 2026-12-17-hero-home-transformacion-design.md):
+// mensaje centrado en lo que hacemos, selector "¿Qué te pasa hoy?" y franja de prueba.
+// El visual sigue siendo HeroDevice mientras se construye la animación desorden → sistema;
+// el selector lo controla y, cuando el dispositivo avanza solo, el selector lo acompaña.
 import HeroDevice from './HeroDevice.astro';
 import Button from '../ui/Button.astro';
-import { whatsappLink } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+import { whatsappLink, empresa } from '../../data/site';
+import { heroEscenarios, heroPrueba } from '../../data/heroEscenarios';
+
+const inicial = heroEscenarios[0];
 ---
 
-<section class="hero">
+<section class="hero" data-hero>
   <div class="blueprint"></div>
   <div class="hero-aura" aria-hidden="true"></div>
 
   <div class="container hero-grid">
     <div class="hero-copy">
+      <p class="eyebrow eyebrow--plain" data-reveal>{empresa.eslogan}</p>
+
       <h1 class="display hero-title" data-split>
-        Construimos el software que <span class="gradient-text">tu operación</span> necesita.
+        Convertimos cómo trabaja tu empresa en <span class="gradient-text">software que funciona.</span>
       </h1>
 
       <p class="lead" data-reveal data-reveal-delay="0.15">
-        Páginas web, apps móviles, inteligencia artificial y sistemas de gestión, diseñados a la medida de tu empresa.
+        Si hoy tu negocio vive entre hojas de Excel, chats y papel, lo convertimos en una plataforma web, una app, un bot o un
+        sistema con IA, diseñado alrededor de tus procesos y entregado funcionando.
       </p>
 
       <div class="hero-actions" data-reveal data-reveal-delay="0.25">
@@ -26,19 +37,96 @@ import { whatsappLink } from '../../data/site';
     </div>
 
     <div class="hero-visual" data-reveal data-reveal-delay="0.1">
-      <HeroDevice />
+      <HeroDevice inicio={inicial.pantalla} tabs={false} />
+    </div>
+
+    <div class="hero-pains" data-reveal data-reveal-delay="0.35">
+      <p class="pains-title" id="hero-pains-title">¿Qué te pasa hoy?</p>
+      <div class="pains" role="group" aria-labelledby="hero-pains-title">
+        {heroEscenarios.map((e, i) => (
+          <button
+            type="button"
+            class:list={['pain', { 'is-on': i === 0 }]}
+            data-pain={e.pantalla}
+            data-solucion={e.solucion}
+            data-servicio={e.servicio}
+            data-evidencia={e.evidencia}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            {e.dolor}
+          </button>
+        ))}
+      </div>
+      <p class="pain-answer" aria-live="polite">
+        <span class="pain-answer-text">
+          Lo convertimos en <b data-pain-solucion>{inicial.solucion}</b>. <span class="pain-proof">Ya funciona en <span data-pain-evidencia>{inicial.evidencia}</span>.</span>
+        </span>
+        <a class="pain-link" href={inicial.servicio} data-pain-link>
+          Ver cómo lo hacemos <Icon name="arrow" size={14} />
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero-proof" data-reveal data-reveal-delay="0.45">
+      <span class="proof-label mono">En operación en</span>
+      <ul class="proof-list">
+        {heroPrueba.map((p) => (
+          <li><a href={p.href}>{p.nombre}</a></li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
+
+<script>
+  // El selector manda en el dispositivo y el dispositivo, cuando avanza solo, actualiza el selector.
+  // Al elegir un dolor, el visual se queda en ese escenario (deja de rotar): el usuario tiene el control.
+  document.querySelectorAll<HTMLElement>('[data-hero]').forEach((hero) => {
+    const pains = Array.from(hero.querySelectorAll<HTMLButtonElement>('[data-pain]'));
+    const solucion = hero.querySelector<HTMLElement>('[data-pain-solucion]')!;
+    const evidencia = hero.querySelector<HTMLElement>('[data-pain-evidencia]')!;
+    const link = hero.querySelector<HTMLAnchorElement>('[data-pain-link]')!;
+    const device = hero.querySelector<HTMLElement>('[data-dv]');
+
+    const select = (btn: HTMLButtonElement) => {
+      pains.forEach((p) => {
+        p.classList.toggle('is-on', p === btn);
+        p.setAttribute('aria-pressed', String(p === btn));
+      });
+      solucion.textContent = btn.dataset.solucion ?? '';
+      evidencia.textContent = btn.dataset.evidencia ?? '';
+      link.href = btn.dataset.servicio ?? '/servicios';
+    };
+
+    pains.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        select(btn);
+        device?.dispatchEvent(new CustomEvent('dv:goto', { detail: { index: Number(btn.dataset.pain), hold: true } }));
+      })
+    );
+
+    device?.addEventListener('dv:change', (e) => {
+      const index = (e as CustomEvent<{ index: number }>).detail.index;
+      const btn = pains.find((p) => Number(p.dataset.pain) === index);
+      if (btn) select(btn);
+    });
+  });
+</script>
 
 <style>
   .hero {
     position: relative;
     min-height: 100svh;
     display: flex;
-    align-items: center;
-    padding: calc(var(--nav-height) + 3rem) 0 4rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+    padding: calc(var(--nav-height) + 2.5rem) 0 2.5rem;
     overflow: hidden;
+    /* clip: el aura no deja que el foco o un scrollIntoView desplacen el hero de lado */
+    overflow: clip;
   }
   .hero-aura {
     position: absolute;
@@ -56,19 +144,29 @@ import { whatsappLink } from '../../data/site';
     z-index: 1;
     display: grid;
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-areas:
+      'copy visual'
+      'copy pains';
     align-items: center;
-    gap: clamp(2.5rem, 2rem + 3vw, 5rem);
+    column-gap: clamp(2.5rem, 2rem + 3vw, 5rem);
+    row-gap: 1.75rem;
   }
   .hero-copy {
+    grid-area: copy;
     display: flex;
     flex-direction: column;
-    gap: 1.6rem;
+    align-items: flex-start;
+    gap: 1.4rem;
   }
+  .hero-visual { grid-area: visual; align-self: end; }
+  .hero-pains { grid-area: pains; align-self: start; }
+
   .hero-title {
-    font-size: clamp(2.6rem, 1.3rem + 3.8vw, 4.6rem);
+    font-size: clamp(2.4rem, 1.4rem + 2.9vw, 3.9rem);
+    text-wrap: balance;
   }
   .hero-copy .lead {
-    max-width: 44ch;
+    max-width: 46ch;
   }
   .hero-actions {
     display: flex;
@@ -77,9 +175,107 @@ import { whatsappLink } from '../../data/site';
     margin-top: 0.25rem;
   }
 
+  /* ---------- ¿Qué te pasa hoy? ---------- */
+  .hero-pains {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .pains-title {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .pains {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pain {
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-1);
+    color: var(--text-muted);
+    font-size: var(--text-small);
+    line-height: 1.25;
+    text-align: left;
+    transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .pain:hover {
+    color: var(--text);
+    border-color: rgba(var(--accent-rgb), 0.5);
+  }
+  .pain.is-on {
+    color: var(--text);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .pain:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+  }
+  .pain-answer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1rem;
+    row-gap: 0.35rem;
+    max-width: 52ch;
+    color: var(--text-muted);
+    font-size: var(--text-small);
+    line-height: 1.55;
+  }
+  .pain-answer b { color: var(--text); font-weight: 500; }
+  .pain-proof { color: var(--text-subtle); }
+  .pain-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--accent-text);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .pain-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---------- Franja de prueba ---------- */
+  .hero-proof {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+  }
+  .proof-label {
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .proof-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .proof-list a {
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: color var(--dur-fast);
+  }
+  .proof-list a:hover { color: var(--text); }
+
   @media (max-width: 1024px) {
     .hero-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'copy' 'visual' 'pains';
     }
     .hero-visual {
       max-width: 640px;
@@ -87,7 +283,25 @@ import { whatsappLink } from '../../data/site';
       margin-inline: auto;
     }
   }
+  @media (max-width: 640px) {
+    .pains {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .pains::-webkit-scrollbar { display: none; }
+    .pain {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      white-space: nowrap;
+    }
+  }
   @media (max-width: 520px) {
+    .hero-actions { width: 100%; }
     .hero-actions :global(.btn) {
       width: 100%;
     }

@@ -1,7 +1,11 @@
 ---
 // src/components/home/HeroDevice.astro
 // Cuatro negocios distintos, cuatro tipos de software: web de un hotel → app de logística →
-// asistente de IA de una clínica veterinaria → panel de una planta de producción.
+// asistente que valida pagos por WhatsApp → panel de una planta de producción.
+//
+// Props: `inicio` elige la pantalla inicial; `tabs={false}` oculta las pestañas propias cuando otro control
+// lo maneja (el selector del hero). API por eventos sobre [data-dv]: escucha `dv:goto` { index, hold }
+// (hold detiene la rotación automática) y emite `dv:change` { index } cada vez que cambia de pantalla.
 //
 // Eficiencia: cada pantalla ya está maquetada a su tamaño final y solo se anima con opacity/transform
 // (compuesto por la GPU). El "cambio de forma" lo hace un único <rect> SVG que interpola x/y/ancho/alto/radio,
@@ -9,10 +13,16 @@
 // Sin JS o con reduced-motion se ve la primera pantalla (hotel) con las cuatro etiquetas.
 import Icon from '../ui/Icon.astro';
 
+interface Props {
+  inicio?: 0 | 1 | 2 | 3;
+  tabs?: boolean;
+}
+const { inicio = 0, tabs = true } = Astro.props;
+
 const estados = [
   { nombre: 'Páginas web', negocio: 'Hotel' },
   { nombre: 'Apps móviles', negocio: 'Logística' },
-  { nombre: 'Inteligencia artificial', negocio: 'Clínica veterinaria' },
+  { nombre: 'Inteligencia artificial', negocio: 'Distribuidora' },
   { nombre: 'Gestión y datos', negocio: 'Planta de producción' },
 ];
 const barras = [46, 58, 52, 71, 64, 83, 90];
@@ -22,10 +32,10 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
 <div class="dv" data-dv>
   <div class="dv-stage" data-dv-stage>
     <div class="dv-glows" aria-hidden="true">
-      <i class="dv-glow dv-glow--0 is-on" data-dv-glow></i>
-      <i class="dv-glow dv-glow--1" data-dv-glow></i>
-      <i class="dv-glow dv-glow--2" data-dv-glow></i>
-      <i class="dv-glow dv-glow--3" data-dv-glow></i>
+      <i class:list={['dv-glow dv-glow--0', { 'is-on': inicio === 0 }]} data-dv-glow></i>
+      <i class:list={['dv-glow dv-glow--1', { 'is-on': inicio === 1 }]} data-dv-glow></i>
+      <i class:list={['dv-glow dv-glow--2', { 'is-on': inicio === 2 }]} data-dv-glow></i>
+      <i class:list={['dv-glow dv-glow--3', { 'is-on': inicio === 3 }]} data-dv-glow></i>
     </div>
     <div class="dv-floor" aria-hidden="true"></div>
 
@@ -43,7 +53,7 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
       </svg>
 
       <!-- 01 · Web de un hotel -->
-      <div class="dv-screen s-web is-active" data-dv-screen>
+      <div class:list={['dv-screen s-web', { 'is-active': inicio === 0 }]} data-dv-screen>
         <div class="w-bar"><span class="dots"><i></i><i></i><i></i></span><span class="w-url mono">llanosdelsol.co</span></div>
         <div class="w-nav"><b>Llanos del Sol</b><span>Habitaciones</span><span>Experiencias</span><em>Reservar</em></div>
         <div class="w-hero">
@@ -68,7 +78,7 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
       </div>
 
       <!-- 02 · App de logística -->
-      <div class="dv-screen s-app" data-dv-screen>
+      <div class:list={['dv-screen s-app', { 'is-active': inicio === 1 }]} data-dv-screen>
         <span class="a-notch"></span>
         <div class="a-head"><div><span class="mono">Rutas Express</span><b>Ruta de hoy</b></div><span class="a-badge">8/12</span></div>
         <div class="a-map">
@@ -92,19 +102,19 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
         </div>
       </div>
 
-      <!-- 03 · Asistente de IA de una clínica veterinaria -->
-      <div class="dv-screen s-chat" data-dv-screen>
-        <div class="c-head"><span class="c-av">🐾</span><div><b>Clínica Patitas</b><em>Asistente · responde al instante</em></div></div>
+      <!-- 03 · Asistente de IA que valida pagos por WhatsApp -->
+      <div class:list={['dv-screen s-chat', { 'is-active': inicio === 2 }]} data-dv-screen>
+        <div class="c-head"><span class="c-av">🧾</span><div><b>Distribuidora El Llano</b><em>Asistente de pagos · responde al instante</em></div></div>
         <div class="c-body">
-          <p class="c-msg c-me" data-dv-anim>Hola, quiero una cita para Luna 🐶</p>
-          <p class="c-msg" data-dv-anim>¡Claro! Mañana tengo estos horarios:</p>
-          <div class="c-slots" data-dv-anim><span>9:00</span><span class="is-pick" data-dv-pick>11:30</span><span>4:00 p. m.</span></div>
-          <p class="c-msg c-ok" data-dv-anim><Icon name="check" size={12} strokeWidth={2.6} /> Cita confirmada. Te recuerdo por aquí.</p>
+          <p class="c-msg c-me" data-dv-anim>Hola, ya pagué el pedido 1042 👇</p>
+          <div class="c-receipt c-me" data-dv-anim><span class="mono">Comprobante · Bre-B</span><b class="mono">$ 485.000</b><em>Hoy, 10:42 a. m.</em></div>
+          <div class="c-checks is-pick" data-dv-anim data-dv-pick><span>Monto</span><span>Cuenta</span><span>Fecha</span></div>
+          <p class="c-msg c-ok" data-dv-anim><Icon name="check" size={12} strokeWidth={2.6} /> Pago verificado. Tu pedido sale hoy.</p>
         </div>
       </div>
 
       <!-- 04 · Panel de una planta de producción -->
-      <div class="dv-screen s-panel" data-dv-screen>
+      <div class:list={['dv-screen s-panel', { 'is-active': inicio === 3 }]} data-dv-screen>
         <aside class="p-side"><span class="p-logo"></span><i class="is-on"></i><i></i><i></i><i></i></aside>
         <div class="p-main">
           <div class="p-head"><div><span class="mono">Planta Yopal</span><b>Producción de hoy</b></div><span class="p-live"><i></i> en vivo</span></div>
@@ -122,9 +132,9 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
     </div>
   </div>
 
-  <div class="dv-tabs" role="group" aria-label="Software para cualquier tipo de negocio">
+  <div class="dv-tabs" role="group" hidden={!tabs} aria-label="Software para cualquier tipo de negocio">
     {estados.map((e, i) => (
-      <button type="button" class:list={['dv-tab', { 'is-on': i === 0 }]} data-dv-tab={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+      <button type="button" class:list={['dv-tab', { 'is-on': i === inicio }]} data-dv-tab={i} aria-pressed={i === inicio ? 'true' : 'false'}>
         <span class="dv-tab-name">{e.nombre}</span>
         <span class="dv-tab-biz mono">{e.negocio}</span>
         <span class="dv-tab-bar"><i data-dv-progress></i></span>
@@ -278,9 +288,17 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
   .c-msg { max-width: 84%; padding: 0.7em 0.95em; border-radius: 1em 1em 1em 0.25em; background: #18223a; font-size: 0.9em; line-height: 1.4; }
   .c-me { align-self: flex-end; border-radius: 1em 1em 0.25em 1em; background: #3d7bff; color: #fff; }
   .c-ok { display: flex; align-items: center; gap: 0.5em; background: rgba(61, 220, 151, 0.12); color: #9ff0c9; border: 1px solid rgba(61, 220, 151, 0.35); }
-  .c-slots { display: flex; gap: 0.5em; }
-  .c-slots span { padding: 0.45em 0.9em; border-radius: 99px; border: 1px solid rgba(90, 160, 255, 0.4); color: #a9c8ff; font-size: 0.82em; transition: background 0.3s, color 0.3s; }
-  .c-slots .is-pick { background: #3d7bff; border-color: #3d7bff; color: #fff; }
+  .c-receipt { display: flex; flex-direction: column; gap: 0.15em; align-self: flex-end; min-width: 11em; padding: 0.7em 0.95em; border-radius: 1em 1em 0.25em 1em; background: #16244a; border: 1px solid rgba(90, 160, 255, 0.35); line-height: 1.3; }
+  .c-receipt span { font-size: 0.7em; color: #7fb4ff; text-transform: uppercase; letter-spacing: 0.08em; }
+  .c-receipt b { font-size: 1.25em; color: #fff; }
+  .c-receipt em { font-style: normal; font-size: 0.75em; color: #8a9bc0; }
+  .c-checks { display: flex; gap: 0.5em; }
+  .c-checks span { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.45em 0.9em; border-radius: 99px; border: 1px solid rgba(90, 160, 255, 0.4); color: #a9c8ff; font-size: 0.82em; transition: background 0.3s, border-color 0.3s, color 0.3s; }
+  .c-checks span::before { content: '✓'; opacity: 0; transition: opacity 0.3s; }
+  .c-checks.is-pick span { background: rgba(61, 220, 151, 0.12); border-color: rgba(61, 220, 151, 0.45); color: #9ff0c9; }
+  .c-checks.is-pick span::before { opacity: 1; }
+  .c-checks.is-pick span:nth-child(2) { transition-delay: 0.15s; }
+  .c-checks.is-pick span:nth-child(3) { transition-delay: 0.3s; }
 
   /* 04 · Planta de producción */
   .s-panel { display: flex; background: var(--bg-elevated); }
@@ -306,6 +324,7 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
 
   /* ---------- Etiquetas ---------- */
   .dv-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  .dv-tabs[hidden] { display: none; }
   .dv-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; text-align: left; color: var(--text-subtle); transition: color var(--dur); }
   .dv-tab:hover { color: var(--text-muted); }
   .dv-tab.is-on { color: var(--text); }
@@ -348,7 +367,8 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
     const bars = tabs.map((t) => t.querySelector<HTMLElement>('[data-dv-progress]')!);
     const pick = root.querySelector<HTMLElement>('[data-dv-pick]');
 
-    let current = 0;
+    let current = Math.max(0, screens.findIndex((s) => s.classList.contains('is-active')));
+    let held = false; // true cuando el usuario eligió un escenario: deja de rotar solo
     let visible = false;
     let started = false;
     let progress: gsap.core.Tween | null = null;
@@ -371,6 +391,7 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
         t.setAttribute('aria-pressed', String(j === i));
       });
       glows.forEach((g, j) => g.classList.toggle('is-on', j === i));
+      root.dispatchEvent(new CustomEvent('dv:change', { detail: { index: i } }));
     };
 
     // Mini animación propia de cada pantalla (solo opacity/transform).
@@ -394,6 +415,7 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
 
     const startProgress = () => {
       progress?.kill();
+      if (held) return;
       progress = gsap.fromTo(
         bars[current],
         { scaleX: 0 },
@@ -450,6 +472,22 @@ const ruta = 'M18 150 C 40 120, 30 96, 62 88 S 110 70, 104 46 S 132 18, 150 22';
     }
 
     tabs.forEach((tab, i) => tab.addEventListener('click', () => goTo(i)));
+    root.addEventListener('dv:goto', (e) => {
+      const { index, hold } = (e as CustomEvent<{ index: number; hold?: boolean }>).detail;
+      if (hold) {
+        held = true;
+        progress?.kill();
+        progress = null;
+      }
+      if (!started) {
+        // Aún no ha entrado en pantalla: se cambia sin transición y arranca desde ahí.
+        screens.forEach((s, j) => s.classList.toggle('is-active', j === index));
+        current = index;
+        setUi(index);
+        return;
+      }
+      goTo(index);
+    });
 
     if (reduceMotion) {
       root.querySelectorAll('svg').forEach((s) => s.pauseAnimations?.());
