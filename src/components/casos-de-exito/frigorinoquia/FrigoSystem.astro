@@ -1,0 +1,298 @@
+---
+// "El sistema por dentro": pestañas con capturas reales de cada pieza del ecosistema.
+import { Image } from 'astro:assets';
+import SectionHeader from '../../ui/SectionHeader.astro';
+import Icon, { type IconName } from '../../ui/Icon.astro';
+
+import appHoy from '../../../assets/casos-de-exito/frigorinoquia/app-hoy.png';
+import appRend from '../../../assets/casos-de-exito/frigorinoquia/app-rendimiento.png';
+import appPlanta from '../../../assets/casos-de-exito/frigorinoquia/app-planta.png';
+import appCartera from '../../../assets/casos-de-exito/frigorinoquia/app-cartera.png';
+import scRecepcion from '../../../assets/casos-de-exito/frigorinoquia/screenshot-recepcion-dashboard.png';
+import scReporte from '../../../assets/casos-de-exito/frigorinoquia/screenshot-reporte-beneficio-animales.png';
+import scDespacho from '../../../assets/casos-de-exito/frigorinoquia/screenshot-despacho-desposte.png';
+import scPesaje from '../../../assets/casos-de-exito/frigorinoquia/screenshot-pesaje.png';
+import scApertura from '../../../assets/casos-de-exito/frigorinoquia/screenshot-apertura.png';
+import fotoEtiqueta from '../../../assets/casos-de-exito/frigorinoquia/foto-etiqueta-zpl-producto-terminado.jpg';
+import fotoImpresora from '../../../assets/casos-de-exito/frigorinoquia/foto-etiqueta-zpl-impresora-test.jpg';
+import webInicio from '../../../assets/casos-de-exito/frigorinoquia/web-inicio.jpg';
+import webDesposte from '../../../assets/casos-de-exito/frigorinoquia/web-desposte.jpg';
+
+const tabs: { icon: IconName; label: string; puntos: string[] }[] = [
+  {
+    icon: 'smartphone',
+    label: 'App del gerente',
+    puntos: ['La planta completa en el celular, en gráficas', 'Beneficio, rendimientos, canales en planta y cartera', 'Solo lectura: nadie altera datos desde el teléfono'],
+  },
+  {
+    icon: 'layout',
+    label: 'Portales web',
+    puntos: ['Un solo inicio de sesión para los 9 portales', 'Cada usuario ve solo lo que le corresponde', 'Reportes y guías en Excel y PDF, con auditoría'],
+  },
+  {
+    icon: 'factory',
+    label: 'En planta',
+    puntos: ['El peso se lee directo de la báscula', 'La etiqueta se imprime en el mismo registro', 'Precintos impresos en la SATO desde la web'],
+  },
+  {
+    icon: 'globe',
+    label: 'Sitio web',
+    puntos: ['Sitio comercial con fotos reales de la planta', 'Páginas de beneficio, desposte y trazabilidad', 'Dominio propio y SEO desde el primer día'],
+  },
+];
+const phones = [
+  { src: appHoy, alt: 'App del gerente: animales beneficiados hoy frente a la capacidad de la planta' },
+  { src: appRend, alt: 'App del gerente: animales por día de los últimos 30 días con tendencia' },
+  { src: appPlanta, alt: 'App del gerente: canales en planta sin guía de transporte' },
+  { src: appCartera, alt: 'App del gerente: facturado del mes por día, de contado y a crédito' },
+];
+---
+
+<section class="section sys" data-sys>
+  <div class="container">
+    <SectionHeader eyebrow="El sistema por dentro" title="Así se ve en el día a día." lead="Capturas reales del sistema. La app aparece en modo demostración, con cifras inventadas." />
+
+    <div class="sys-tabs" role="tablist" aria-label="Piezas del sistema" data-reveal>
+      {tabs.map((t, i) => (
+        <button type="button" role="tab" class="sys-tab" id={`sys-tab-${i}`} aria-controls={`sys-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-sys-tab>
+          <Icon name={t.icon} size={16} />{t.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="sys-stage" data-reveal>
+      {tabs.map((t, i) => (
+        <div class:list={['sys-panel', `sys-panel--${i}`]} role="tabpanel" id={`sys-panel-${i}`} aria-labelledby={`sys-tab-${i}`} hidden={i !== 0} data-sys-panel>
+          <ul class="sys-points" role="list">
+            {t.puntos.map((p) => <li data-sys-anim><Icon name="check" size={15} strokeWidth={2.4} />{p}</li>)}
+            {i === 3 && (
+              <li data-sys-anim class="sys-link">
+                <a href="https://frigorinoquia.com" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
+                  Visitar frigorinoquia.com <Icon name="arrow-up-right" />
+                </a>
+              </li>
+            )}
+          </ul>
+
+          <div class="sys-visual">
+            {i === 0 && (
+              <div class="phones">
+                {phones.map((p) => (
+                  <figure class="phone" data-sys-anim>
+                    <Image src={p.src} alt={p.alt} widths={[240, 420]} sizes="(max-width: 700px) 46vw, 210px" loading="lazy" />
+                  </figure>
+                ))}
+              </div>
+            )}
+
+            {i === 1 && (
+              <div class="mosaic">
+                <figure class="shot shot--main" data-sys-anim>
+                  <div class="bar"><i></i><i></i><i></i><span class="mono">recepcion · frigorinoquia</span></div>
+                  <Image src={scRecepcion} alt="Portal de Recepción: tablero de animales recibidos en planta" widths={[700, 1100, 1600]} sizes="(max-width: 1000px) 92vw, 760px" loading="lazy" />
+                </figure>
+                <figure class="shot" data-sys-anim>
+                  <Image src={scReporte} alt="Portal de Reportes: beneficio de animales con indicadores de rendimiento" widths={[500, 900]} sizes="(max-width: 1000px) 46vw, 370px" loading="lazy" />
+                  <figcaption>Reportes</figcaption>
+                </figure>
+                <figure class="shot" data-sys-anim>
+                  <Image src={scDespacho} alt="Portal de Despacho: cortes de desposte listos para despachar" widths={[500, 900]} sizes="(max-width: 1000px) 46vw, 370px" loading="lazy" />
+                  <figcaption>Despacho</figcaption>
+                </figure>
+              </div>
+            )}
+
+            {i === 2 && (
+              <div class="mosaic mosaic--plant">
+                <figure class="shot shot--main" data-sys-anim>
+                  <div class="bar"><i></i><i></i><i></i><span class="mono">estación de pesaje</span></div>
+                  <Image src={scPesaje} alt="Estación de pesaje con lectura en tiempo real de la báscula" widths={[700, 1100, 1600]} sizes="(max-width: 1000px) 92vw, 760px" loading="lazy" />
+                </figure>
+                <figure class="shot shot--photo" data-sys-anim>
+                  <Image src={fotoImpresora} alt="Impresora imprimiendo etiquetas con datos del pesaje" widths={[300, 560]} sizes="(max-width: 1000px) 30vw, 180px" loading="lazy" />
+                </figure>
+                <figure class="shot shot--photo" data-sys-anim>
+                  <Image src={fotoEtiqueta} alt="Etiqueta impresa sobre producto empacado" widths={[300, 560]} sizes="(max-width: 1000px) 30vw, 180px" loading="lazy" />
+                </figure>
+                <figure class="shot" data-sys-anim>
+                  <Image src={scApertura} alt="Apertura de lote de desposte" widths={[400, 800]} sizes="(max-width: 1000px) 30vw, 370px" loading="lazy" />
+                  <figcaption>Apertura de lote</figcaption>
+                </figure>
+              </div>
+            )}
+
+            {i === 3 && (
+              <div class="mosaic mosaic--web">
+                <figure class="shot shot--main" data-sys-anim>
+                  <div class="bar"><i></i><i></i><i></i><span class="mono">frigorinoquia.com</span></div>
+                  <Image src={webInicio} alt="Inicio de frigorinoquia.com con la foto aérea de la planta" widths={[700, 1100, 1600]} sizes="(max-width: 1000px) 92vw, 760px" loading="lazy" />
+                </figure>
+                <figure class="shot shot--wide" data-sys-anim>
+                  <div class="bar"><i></i><i></i><i></i><span class="mono">frigorinoquia.com/desposte</span></div>
+                  <Image src={webDesposte} alt="Página de sala de desposte en frigorinoquia.com" widths={[500, 900]} sizes="(max-width: 1000px) 92vw, 760px" loading="lazy" />
+                </figure>
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .sys-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+    padding: 0.3rem;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-1);
+    scrollbar-width: none;
+  }
+  .sys-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+    padding: 0.6rem 1.1rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .sys-tab:hover { color: var(--text); }
+  .sys-tab[aria-selected='true'] { background: var(--accent); color: #fff; }
+
+  .sys-stage {
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, var(--surface-1), var(--bg));
+  }
+  .sys-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    align-items: center;
+  }
+  .sys-points { display: flex; flex-direction: column; gap: 1rem; }
+  .sys-points li { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--text); line-height: 1.45; }
+  .sys-points li :global(svg) { flex: none; margin-top: 0.2rem; color: var(--signal); }
+  .sys-points .sys-link { margin-top: 0.5rem; }
+
+  /* App: cuatro teléfonos */
+  .phones {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.6rem, 0.3rem + 1vw, 1.1rem);
+  }
+  .phone {
+    padding: 5px;
+    border-radius: 26px;
+    background: #101014;
+    box-shadow: 0 0 0 1px var(--border-strong), 0 24px 50px -24px rgba(0, 0, 0, 0.9);
+  }
+  .phone:nth-child(even) { margin-top: 1.5rem; }
+  .phone :global(img) { display: block; width: 100%; height: auto; border-radius: 21px; }
+
+  /* Mosaicos de capturas */
+  .mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .shot {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    box-shadow: 0 0 0 1px var(--border), 0 24px 50px -30px rgba(0, 0, 0, 0.9);
+  }
+  .shot :global(img) { display: block; width: 100%; height: auto; }
+  .shot--main { grid-column: 1 / -1; }
+  .shot figcaption {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.6rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    background: rgba(11, 11, 18, 0.85);
+    font-size: 0.75rem;
+    color: var(--text);
+  }
+  .bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+  .bar span { margin-inline: auto; padding: 1px 12px; border-radius: 6px; background: var(--bg); font-size: 0.66rem; color: var(--text-subtle); }
+
+  .mosaic--plant { grid-template-columns: 0.55fr 0.55fr 1.4fr; align-items: stretch; }
+  .mosaic--plant .shot--photo :global(img) { height: 100%; object-fit: cover; aspect-ratio: 3 / 4; }
+  .mosaic--plant .shot:last-child { display: flex; align-items: center; }
+  .mosaic--web .shot--wide :global(img) { aspect-ratio: 16 / 5; object-fit: cover; object-position: top; }
+
+  @media (max-width: 1000px) {
+    .sys-panel { grid-template-columns: 1fr; }
+    .sys-points { order: 2; }
+  }
+  @media (max-width: 700px) {
+    .sys-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: var(--radius-md); }
+    .sys-tab { justify-content: center; border-radius: calc(var(--radius-md) - 4px); padding-inline: 0.5rem; font-size: 0.86rem; }
+    .phones {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 1.75rem;
+      margin-inline: calc(-1 * clamp(1.25rem, 0.8rem + 2vw, 2.25rem));
+      padding-inline: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+      scrollbar-width: none;
+    }
+    .phone { flex: 0 0 62%; scroll-snap-align: center; }
+    .phone:nth-child(even) { margin-top: 0; }
+    .mosaic--plant { grid-template-columns: 1fr 1fr; }
+    .mosaic--plant .shot:last-child { grid-column: 1 / -1; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { reduceMotion } from '../../../scripts/env';
+
+  document.querySelectorAll<HTMLElement>('[data-sys]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sys-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-sys-panel]'));
+    let current = 0;
+
+    const select = (i: number, focus = false) => {
+      if (i === current) return;
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(j === i));
+        t.tabIndex = j === i ? 0 : -1;
+      });
+      panels[current].hidden = true;
+      panels[i].hidden = false;
+      current = i;
+      if (focus) tabs[i].focus();
+      if (!reduceMotion) {
+        gsap.fromTo(
+          panels[i].querySelectorAll('[data-sys-anim]'),
+          { autoAlpha: 0, y: 18 },
+          { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity,visibility' },
+        );
+      }
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          select((current + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length, true);
+        }
+      });
+    });
+  });
+</script>

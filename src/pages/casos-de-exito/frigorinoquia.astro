@@ -1,147 +1,176 @@
 ---
-// src/pages/casos-de-exito/frigorinoquia.astro
+// src/pages/casos-de-exito/frigorinoquia.astro — caso a la medida: ecosistema, entregas del mes y el sistema por dentro.
 import { Image } from 'astro:assets';
-import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
-import FrigorinoquiaPipeline from '../../components/casos-de-exito/FrigorinoquiaPipeline.astro';
-import ScreenshotGallery from '../../components/casos/ScreenshotGallery.astro';
+import MainLayout from '../../layouts/MainLayout.astro';
+import FrigoHero from '../../components/casos-de-exito/frigorinoquia/FrigoHero.astro';
+import FrigoEcosystem from '../../components/casos-de-exito/frigorinoquia/FrigoEcosystem.astro';
+import FrigoTimeline from '../../components/casos-de-exito/frigorinoquia/FrigoTimeline.astro';
+import FrigoSystem from '../../components/casos-de-exito/frigorinoquia/FrigoSystem.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Icon from '../../components/ui/Icon.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import { casosDeExito } from '../../data/casosDeExito';
+import { breadcrumbSchema } from '../../lib/seo/breadcrumb';
 
-import screenshotApertura from '../../assets/casos-de-exito/frigorinoquia/screenshot-apertura.png';
-import screenshotPesaje from '../../assets/casos-de-exito/frigorinoquia/screenshot-pesaje.png';
-import screenshotRecepcionDashboard from '../../assets/casos-de-exito/frigorinoquia/screenshot-recepcion-dashboard.png';
-import screenshotDespachoDesposte from '../../assets/casos-de-exito/frigorinoquia/screenshot-despacho-desposte.png';
-import screenshotReporteBeneficio from '../../assets/casos-de-exito/frigorinoquia/screenshot-reporte-beneficio-animales.png';
-import fotoImpresora from '../../assets/casos-de-exito/frigorinoquia/foto-etiqueta-zpl-impresora-test.jpg';
-import fotoProductoTerminado from '../../assets/casos-de-exito/frigorinoquia/foto-etiqueta-zpl-producto-terminado.jpg';
-import screenshotGuiaDespacho from '../../assets/casos-de-exito/frigorinoquia/screenshot-guia-despacho.png';
+import fotoRiel from '../../assets/casos-de-exito/frigorinoquia/foto-desposte-riel.jpg';
+import fotoBascula from '../../assets/casos-de-exito/frigorinoquia/foto-bascula-aerea.jpg';
+import fotoEmpaque from '../../assets/casos-de-exito/frigorinoquia/foto-empaque-al-vacio.jpg';
+import fotoCorrales from '../../assets/casos-de-exito/frigorinoquia/foto-corrales.jpg';
 
-const shots = [
-  { src: screenshotReporteBeneficio, alt: 'Reporte de beneficio de animales con indicadores de rendimiento', label: 'Reportes' },
-  { src: screenshotApertura, alt: 'Pantalla de apertura de lote de desposte', label: 'Apertura de lote' },
-  { src: screenshotPesaje, alt: 'Pantalla de pesaje en tiempo real conectada a báscula', label: 'Pesaje en tiempo real' },
-  { src: screenshotRecepcionDashboard, alt: 'Tablero de recepción de animales en planta', label: 'Recepción' },
-  { src: screenshotDespachoDesposte, alt: 'Pantalla de despacho de cortes de desposte', label: 'Despacho' },
+const slug = 'frigorinoquia';
+const crumbs = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Casos', path: '/casos-de-exito' },
+  { name: 'Frigorinoquia', path: `/casos-de-exito/${slug}` },
 ];
+const idx = casosDeExito.findIndex((c) => c.slug === slug);
+const siguiente = casosDeExito[(idx + 1) % casosDeExito.length];
+
+const resultados = [
+  { valor: '9', sufijo: '', label: 'portales web en la nube con un solo login' },
+  { valor: '1', sufijo: '', label: 'app con la planta completa en el celular del gerente' },
+  { valor: '0', sufijo: '', label: 'datos escritos dos veces: se registran una vez en la fuente' },
+];
+const fotos = [
+  { src: fotoCorrales, alt: 'Corrales de recepción de ganado en la planta' },
+  { src: fotoRiel, alt: 'Operarios despostando canales en el riel' },
+  { src: fotoBascula, alt: 'Báscula aérea en la sala de desposte' },
+  { src: fotoEmpaque, alt: 'Cortes empacados al vacío' },
+];
+const stack = ['Supabase', 'PostgreSQL', 'Cloudflare', 'Python', 'React', 'Capacitor', 'Astro', 'GSAP', 'ZPL', 'SATO'];
 ---
 
-<CaseStudyLayout
-  slug="frigorinoquia"
-  cliente="Frigorinoquia"
-  industria="Planta de beneficio animal y desposte — Tauramena, Casanare"
-  description="Suite de 6 aplicaciones construida por Transformia para Frigorinoquia: trazabilidad de beneficio y desposte de punta a punta, con captura de datos en tiempo real y sin doble digitación."
-  dolor="Frigorinoquia es una planta de beneficio animal y sala de desposte mixto. Todo el proceso, desde el ingreso del animal hasta la salida del producto, se documentaba en papel y Excel: apertura de lote manual, pesaje sin sistema, sin visibilidad del inventario en cámara fría, guías de despacho escritas a mano con errores frecuentes, reportes gerenciales que llegaban días tarde, cobranza calculada a mano y una trazabilidad animal incompleta."
-  solucion="Una suite de seis aplicaciones web, cada una responsable de una estación de la planta, conectadas a la misma base de datos. El peso se lee directamente de la báscula, las etiquetas se generan e imprimen al momento del registro, el inventario se actualiza solo con cada pesaje mediante funciones transaccionales y la liquidación de maquila sale de esos mismos datos operativos."
-  capacidades={[
-    'Apertura de lote, fichas técnicas de cortes y consolidados diarios',
-    'Pesaje en tiempo real con impresión automática de etiqueta en cada registro',
-    'Despacho de canales y de cortes empacados, con guías y certificados generados por el sistema',
-    'Tablero de indicadores y reportes exportables a PDF y Excel',
-    'Liquidación automática de maquila, cuentas por cobrar y pagos',
-    'Trazabilidad por lote: beneficio → desposte → pesaje → despacho → cliente',
-  ]}
-  stack={['Python', 'FastAPI', 'Supabase', 'PostgreSQL', 'PySerial', 'ZPL / Zebra', 'PyInstaller']}
-  resultado="Frigorinoquia pasa de un proceso en papel y Excel a una suite conectada donde cada animal, lote, corte y despacho queda trazado de punta a punta: el peso capturado en la fuente, las etiquetas impresas automáticamente, el inventario descontado en tiempo real y la cobranza generada con los mismos datos, sin doble digitación."
-  status="ejecutado"
+<MainLayout
+  title="Frigorinoquia — Caso de éxito | Transformia"
+  description="Ecosistema digital para una planta de beneficio en Casanare: estaciones con báscula, 9 portales web, app Android para el gerente y sitio web, sobre una sola base de datos."
+  jsonLd={[breadcrumbSchema(crumbs, Astro.site!)]}
 >
-  <FrigorinoquiaPipeline slot="solucion-extra" />
+  <FrigoHero crumbs={crumbs} />
+  <FrigoEcosystem />
+  <FrigoTimeline />
+  <FrigoSystem />
 
-  <div slot="evidencia" class="evidence">
-    <p class="evidence-intro" data-reveal>Una sola fuente de verdad. Así se ve el sistema en las estaciones de la planta (haz clic para ampliar).</p>
-    <ScreenshotGallery shots={shots} />
+  <section class="section res">
+    <div class="container">
+      <SectionHeader eyebrow="El resultado" title="Del papel a una planta que se ve en tiempo real." />
 
-    <div class="physical">
-      <figure class="photo photo--tall" data-reveal>
-        <Image src={fotoImpresora} alt="Impresora imprimiendo etiquetas con datos de la planta en tiempo real" widths={[500, 900]} sizes="(max-width: 700px) 100vw, 420px" loading="lazy" />
-        <figcaption>Etiquetas impresas en el momento del pesaje</figcaption>
-      </figure>
-      <figure class="photo" data-reveal>
-        <Image src={fotoProductoTerminado} alt="Etiqueta impresa sobre producto empacado" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 420px" loading="lazy" />
-        <figcaption>Etiqueta sobre producto terminado, lista para despacho</figcaption>
-      </figure>
-      <figure class="photo" data-reveal>
-        <Image src={screenshotGuiaDespacho} alt="Guía de despacho generada automáticamente, con datos del cliente protegidos" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 420px" loading="lazy" />
-        <figcaption>Guía de despacho generada por el sistema</figcaption>
-      </figure>
-      <div class="kpi-card" data-reveal>
-        <span class="kpi-value mono" data-count="56.57" data-decimals="2" data-suffix="%">56,57%</span>
-        <span class="kpi-label">Rendimiento promedio de beneficio, medido en tiempo real por el sistema</span>
+      <dl class="res-stats">
+        {resultados.map((r) => (
+          <div class="res-stat" data-reveal>
+            <dd data-count={r.valor} data-decimals={r.decimales} data-suffix={r.sufijo}>
+              {r.valor.replace('.', ',')}{r.sufijo}
+            </dd>
+            <dt>{r.label}</dt>
+          </div>
+        ))}
+      </dl>
+
+      <div class="res-photos" data-reveal>
+        {fotos.map((f) => (
+          <figure><Image src={f.src} alt={f.alt} widths={[360, 640]} sizes="(max-width: 700px) 50vw, 300px" loading="lazy" /></figure>
+        ))}
+      </div>
+
+      <div class="res-stack" data-reveal>
+        <span class="mono">Stack</span>
+        <ul role="list">{stack.map((t) => <li class="mono">{t}</li>)}</ul>
       </div>
     </div>
-  </div>
-</CaseStudyLayout>
+  </section>
+
+  {siguiente && siguiente.slug !== slug && (
+    <section class="container next-wrap">
+      <a href={`/casos-de-exito/${siguiente.slug}`} class="next" data-reveal>
+        <span class="mono next-label">Siguiente caso</span>
+        <span class="next-name">{siguiente.nombreCorto ?? siguiente.cliente}</span>
+        <span class="next-type">{siguiente.tipo}</span>
+        <span class="next-arrow"><Icon name="arrow" size={22} /></span>
+      </a>
+    </section>
+  )}
+
+  <CallToAction title="¿Tu operación tiene un problema parecido?" />
+</MainLayout>
 
 <style>
-  .evidence {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  .evidence-intro {
-    color: var(--text-muted);
-  }
-  .physical {
+  .res-stats {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
   }
-  .photo {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-1);
-    overflow: hidden;
-  }
-  .photo :global(img) {
-    width: 100%;
-    height: 240px;
-    object-fit: cover;
-  }
-  .photo--tall :global(img) {
-    height: 100%;
-    min-height: 240px;
-  }
-  .photo--tall {
-    grid-row: span 2;
+  .res-stat {
     display: flex;
     flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.75rem 1.5rem 1.75rem 0;
   }
-  .photo--tall :global(img) {
-    flex: 1;
-  }
-  .photo figcaption {
-    padding: 0.75rem 1rem;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-  }
-  .kpi-card {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 1.5rem 1.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-1);
-  }
-  .kpi-value {
-    font-size: clamp(2.2rem, 1.6rem + 2vw, 3.2rem);
+  .res-stat + .res-stat { padding-left: 1.5rem; border-left: 1px solid var(--border); }
+  .res-stat dd {
+    font-size: clamp(2.6rem, 1.8rem + 3vw, 4.2rem);
     font-weight: 700;
-    color: var(--signal);
-    letter-spacing: -0.03em;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
   }
-  .kpi-label {
-    color: var(--text-muted);
-    max-width: 36ch;
+  .res-stat:nth-child(2) dd { color: var(--signal); }
+  .res-stat dt { max-width: 28ch; color: var(--text-muted); }
+
+  .res-photos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1.5rem;
   }
-  @media (max-width: 700px) {
-    .physical {
-      grid-template-columns: 1fr;
-    }
-    .photo--tall {
-      grid-row: auto;
-    }
-    .kpi-card {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.5rem;
-    }
+  .res-photos figure { overflow: hidden; border-radius: var(--radius-md); background: var(--surface-1); }
+  .res-photos :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    filter: saturate(0.9);
+    transition: transform 0.6s var(--ease-out, ease), filter 0.6s;
+  }
+  .res-photos figure:hover :global(img) { transform: scale(1.04); filter: saturate(1.05); }
+
+  .res-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 2rem; }
+  .res-stack > span { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+  .res-stack ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .res-stack li { padding: 0.25rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-pill); font-size: 0.75rem; color: var(--text-muted); }
+
+  .next-wrap { padding-block: 0 clamp(4rem, 3rem + 4vw, 6rem); }
+  .next {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'label arrow' 'name arrow' 'type arrow';
+    gap: 0.25rem 1.5rem;
+    align-items: center;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    transition: border-color 0.3s, background-color 0.3s;
+  }
+  .next:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .next-label { grid-area: label; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+  .next-name { grid-area: name; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); font-weight: 600; letter-spacing: -0.03em; }
+  .next-type { grid-area: type; color: var(--text-muted); }
+  .next-arrow {
+    grid-area: arrow;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    transition: transform 0.3s;
+  }
+  .next:hover .next-arrow { transform: translateX(4px); }
+
+  @media (max-width: 800px) {
+    .res-stats { grid-template-columns: 1fr; }
+    .res-stat, .res-stat + .res-stat { padding: 1.25rem 0; border-left: 0; border-bottom: 1px solid var(--border); }
+    .res-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

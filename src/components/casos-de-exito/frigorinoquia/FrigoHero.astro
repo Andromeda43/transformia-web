@@ -1,0 +1,160 @@
+---
+// Hero del caso Frigorinoquia: foto real de la planta + montaje del sitio web y la app del gerente.
+import { Image } from 'astro:assets';
+import StatusChip from '../../ui/StatusChip.astro';
+import fotoPlanta from '../../../assets/casos-de-exito/frigorinoquia/foto-planta-aerea.jpg';
+import webInicio from '../../../assets/casos-de-exito/frigorinoquia/web-inicio.jpg';
+import appHoy from '../../../assets/casos-de-exito/frigorinoquia/app-hoy.png';
+
+interface Props {
+  crumbs: { name: string; path: string }[];
+}
+const { crumbs } = Astro.props;
+const cifras = [
+  { v: '9', l: 'portales web' },
+  { v: '1', l: 'app Android' },
+  { v: '1', l: 'sitio web' },
+  { v: '1', l: 'base de datos' },
+];
+---
+
+<section class="fh">
+  <div class="fh-bg" aria-hidden="true">
+    <Image src={fotoPlanta} alt="" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+  </div>
+
+  <div class="container fh-grid">
+    <div class="fh-copy">
+      <nav class="crumbs mono" aria-label="Migas de pan" data-reveal>
+        <ol role="list">
+          {crumbs.map((c, i) => (
+            <li>{i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+      <div class="fh-chips" data-reveal>
+        <StatusChip tone="accent">Planta de beneficio y desposte</StatusChip>
+        <StatusChip tone="signal" pulse>En operación</StatusChip>
+      </div>
+      <h1 class="display fh-title" data-split>Frigorinoquia</h1>
+      <p class="lead fh-lead" data-reveal>
+        Llevamos una planta de beneficio del papel a un ecosistema digital: estaciones con báscula en planta, portales web,
+        una app para el gerente y su sitio web.
+      </p>
+      <dl class="fh-stats" data-reveal>
+        {cifras.map((c) => (
+          <div><dd>{c.v}</dd><dt>{c.l}</dt></div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="fh-visual" data-reveal data-reveal-delay="0.15" aria-hidden="true">
+      <figure class="fh-browser">
+        <div class="fh-bar"><i></i><i></i><i></i><span class="mono">frigorinoquia.com</span></div>
+        <Image src={webInicio} alt="" widths={[640, 1000, 1400]} sizes="(max-width: 1000px) 90vw, 640px" />
+      </figure>
+      <figure class="fh-phone">
+        <Image src={appHoy} alt="" widths={[260, 400]} sizes="200px" />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fh {
+    position: relative;
+    overflow: hidden;
+    padding: calc(var(--nav-height) + clamp(3rem, 2rem + 4vw, 5rem)) 0 clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  }
+  .fh-bg {
+    position: absolute;
+    inset: 0;
+  }
+  .fh-bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+  }
+  .fh-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, var(--bg) 18%, rgba(11, 11, 18, 0.75) 55%, rgba(11, 11, 18, 0.55)),
+      linear-gradient(180deg, transparent 55%, var(--bg));
+  }
+  .fh-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  }
+  .fh-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.75rem; color: var(--text-subtle); }
+  .crumbs li + li::before { content: '/'; margin-right: 0.4rem; color: var(--border-strong); }
+  .crumbs a:hover { color: var(--text); }
+  .fh-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .fh-title { font-size: clamp(2.8rem, 1.6rem + 4.4vw, 5.2rem); }
+  .fh-lead { max-width: 46ch; color: var(--text); opacity: 0.85; }
+  .fh-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .fh-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 1rem 0.75rem 0 0;
+  }
+  .fh-stats dd { font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .fh-stats dt { font-size: 0.82rem; color: var(--text-muted); }
+
+  .fh-visual {
+    position: relative;
+    padding: 0 0 12% 14%;
+  }
+  .fh-browser {
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface-1);
+    box-shadow: 0 0 0 1px var(--border-strong), 0 40px 80px -30px rgba(0, 0, 0, 0.85);
+  }
+  .fh-bar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .fh-bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+  .fh-bar span { margin-inline: auto; padding: 2px 14px; border-radius: 6px; background: var(--bg); font-size: 0.68rem; color: var(--text-subtle); }
+  .fh-browser :global(img) { display: block; width: 100%; height: auto; }
+  .fh-phone {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 32%;
+    padding: 6px;
+    border-radius: 30px;
+    background: #101014;
+    box-shadow: 0 0 0 1px var(--border-strong), 0 30px 60px -20px rgba(0, 0, 0, 0.9);
+    animation: fh-float 7s ease-in-out infinite;
+  }
+  .fh-phone :global(img) { display: block; width: 100%; height: auto; border-radius: 24px; }
+  @keyframes fh-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @media (max-width: 1000px) {
+    .fh-grid { grid-template-columns: 1fr; }
+    .fh-visual { max-width: 620px; }
+  }
+  @media (max-width: 560px) {
+    .fh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0.75rem; }
+    .fh-phone { width: 36%; }
+  }
+</style>

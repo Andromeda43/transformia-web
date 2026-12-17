@@ -1,0 +1,194 @@
+---
+// Ecosistema Frigorinoquia: cuatro piezas, una sola base de datos.
+import SectionHeader from '../../ui/SectionHeader.astro';
+import Icon, { type IconName } from '../../ui/Icon.astro';
+
+const piezas: { icon: IconName; donde: string; titulo: string; texto: string; chips: string[] }[] = [
+  {
+    icon: 'factory',
+    donde: 'En planta',
+    titulo: 'Estaciones de trabajo',
+    texto: 'El peso se lee de la báscula y la etiqueta sale impresa al instante.',
+    chips: ['Pesaje de presas', 'Granel', 'Etiquetas ZPL', 'Precintos SATO'],
+  },
+  {
+    icon: 'layout',
+    donde: 'En la web',
+    titulo: '9 portales',
+    texto: 'Un solo inicio de sesión, permisos por portal y auditoría de cada acción.',
+    chips: ['Recepción', 'Box', 'Operativos', 'Apertura', 'Despacho', 'Reportes', 'Cobranza', 'Dashboard', 'Administración'],
+  },
+  {
+    icon: 'smartphone',
+    donde: 'En el bolsillo',
+    titulo: 'App del gerente',
+    texto: 'La planta en gráficas: beneficio, rendimientos, canales y cartera.',
+    chips: ['Hoy', 'Rendimiento', 'Planta', 'Cartera'],
+  },
+  {
+    icon: 'globe',
+    donde: 'Para el público',
+    titulo: 'frigorinoquia.com',
+    texto: 'Sitio comercial con la planta, el desposte y la trazabilidad.',
+    chips: ['Beneficio', 'Desposte', 'Trazabilidad', 'SEO'],
+  },
+];
+---
+
+<section class="section eco">
+  <div class="container">
+    <SectionHeader
+      eyebrow="El ecosistema"
+      title="Cuatro piezas, una sola fuente de verdad."
+      lead="Todo lo que pasa en la planta se registra una vez y aparece en el portal, en la app y en los reportes."
+    />
+
+    <div class="eco-wrap" data-eco>
+      <ul class="eco-grid" role="list">
+        {piezas.map((p, i) => (
+          <li class="eco-card spot" data-spotlight data-reveal style={`--i:${i}`}>
+            <div class="eco-top">
+              <span class="eco-icon"><Icon name={p.icon} size={20} /></span>
+              <span class="eco-where mono">{p.donde}</span>
+            </div>
+            <h3 class="eco-title">{p.titulo}</h3>
+            <p class="eco-text">{p.texto}</p>
+            <ul class="eco-chips" role="list">{p.chips.map((c) => <li>{c}</li>)}</ul>
+            <span class="eco-wire" aria-hidden="true"><i></i></span>
+          </li>
+        ))}
+      </ul>
+
+      <div class="eco-bus" aria-hidden="true"><span></span></div>
+
+      <div class="eco-hub" data-reveal>
+        <span class="eco-hub-icon"><Icon name="database" size={22} /></span>
+        <div>
+          <b>Una sola base de datos</b>
+          <span class="mono">Supabase · PostgreSQL · permisos por rol · auditoría</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .eco-wrap { position: relative; }
+  .eco-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .eco-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.5rem;
+  }
+  .eco-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+  .eco-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .eco-where { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+  .eco-title { font-size: 1.25rem; letter-spacing: -0.02em; }
+  .eco-text { color: var(--text-muted); font-size: 0.93rem; }
+  .eco-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto; padding-top: 0.5rem; }
+  .eco-chips li {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  /* Conexión de cada pieza al bus de datos */
+  .eco-wire {
+    position: absolute;
+    left: 50%;
+    bottom: -1.75rem;
+    width: 2px;
+    height: 1.75rem;
+    background: var(--border-strong);
+    overflow: hidden;
+  }
+  .eco-wire i {
+    position: absolute;
+    left: -2px;
+    width: 6px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--signal);
+    box-shadow: 0 0 10px var(--signal);
+    animation: eco-drop 2.2s ease-in infinite;
+    animation-delay: calc(var(--i) * 0.45s);
+  }
+  @keyframes eco-drop {
+    0% { top: -12px; opacity: 0; }
+    20% { opacity: 1; }
+    100% { top: 100%; opacity: 1; }
+  }
+  .eco-bus {
+    position: relative;
+    height: 2px;
+    margin: 1.75rem 12.5% 0;
+    background: var(--border-strong);
+    overflow: hidden;
+  }
+  .eco-bus span {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--signal), var(--accent), transparent);
+    background-size: 50% 100%;
+    background-repeat: no-repeat;
+    animation: eco-flow 3.5s linear infinite;
+  }
+  @keyframes eco-flow {
+    from { background-position: -50% 0; }
+    to { background-position: 150% 0; }
+  }
+  .eco-hub {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: fit-content;
+    margin: 1.5rem auto 0;
+    padding: 1rem 1.5rem;
+    border: 1px solid rgba(var(--accent-rgb), 0.55);
+    border-radius: var(--radius-md);
+    background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.16), var(--surface-1));
+    box-shadow: 0 20px 50px -25px rgba(var(--accent-rgb), 0.6);
+  }
+  .eco-hub::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 2px;
+    height: 1.5rem;
+    background: var(--border-strong);
+  }
+  .eco-hub-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: #fff; }
+  .eco-hub div { display: flex; flex-direction: column; }
+  .eco-hub b { font-size: 1.05rem; }
+  .eco-hub .mono { font-size: 0.75rem; color: var(--text-muted); }
+
+  @media (max-width: 1000px) {
+    .eco-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .eco-wire, .eco-bus, .eco-hub::before { display: none; }
+  }
+  @media (max-width: 600px) {
+    .eco-grid { grid-template-columns: 1fr; }
+    .eco-hub { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eco-wire i, .eco-bus span { animation: none; }
+  }
+</style>
