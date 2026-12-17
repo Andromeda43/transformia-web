@@ -56,13 +56,15 @@ export function initHeroTransform(root: HTMLElement, inicio = 0) {
     tagAfter: scene.querySelector<HTMLElement>('[data-ht-tag-after]'),
   });
 
-  /** -1: ninguna fase; 0–2: fase en curso; 3: todo listo y "en operación". */
-  const setPhase = (n: number) =>
+  /** -1: ninguna fase; 0–2: fase en curso; 3: todo listo y "en operación". Avisa con `ht:phase` (fondo de puntos). */
+  const setPhase = (n: number) => {
     phases.forEach((li, i) => {
       li.classList.toggle('is-done', i < n || n === 3);
       li.classList.toggle('is-current', i === n && n < 3);
       li.classList.toggle('is-live', n === 3 && i === phases.length - 1);
     });
+    root.dispatchEvent(new CustomEvent('ht:phase', { detail: { n }, bubbles: true }));
+  };
 
   /** Deja una escena en su estado "Antes", lista para animarse. */
   const reset = (scene: HTMLElement) => {

@@ -15,6 +15,8 @@ const inicial = heroEscenarios[0];
 
 <section class="hero" data-hero>
   <div class="blueprint"></div>
+  <!-- Fondo de puntos que se ordena (src/scripts/dot-grid.ts). Solo escritorio con puntero fino y con movimiento. -->
+  <canvas class="hero-dots" aria-hidden="true" data-hero-dots></canvas>
   <div class="hero-aura" aria-hidden="true"></div>
 
   <div class="container hero-grid">
@@ -81,6 +83,8 @@ const inicial = heroEscenarios[0];
 </section>
 
 <script>
+  import { reduceMotion, finePointer } from '../../scripts/env';
+
   // El selector elige el escenario que muestra el visual.
   document.querySelectorAll<HTMLElement>('[data-hero]').forEach((hero) => {
     const pains = Array.from(hero.querySelectorAll<HTMLButtonElement>('[data-pain]'));
@@ -105,6 +109,13 @@ const inicial = heroEscenarios[0];
         visual?.dispatchEvent(new CustomEvent('ht:goto', { detail: { index: Number(btn.dataset.pain) } }));
       })
     );
+
+    // Fondo de puntos: se descarga solo donde se va a ver (escritorio, puntero fino, con movimiento).
+    const canvas = hero.querySelector<HTMLCanvasElement>('[data-hero-dots]');
+    const escritorio = window.matchMedia('(min-width: 1025px)').matches;
+    if (canvas && escritorio && finePointer && !reduceMotion && document.documentElement.classList.contains('js')) {
+      import('../../scripts/dot-grid').then(({ initDotGrid }) => initDotGrid(canvas, hero));
+    }
   });
 </script>
 
@@ -132,6 +143,19 @@ const inicial = heroEscenarios[0];
     background: radial-gradient(closest-side, rgba(var(--accent-rgb), 0.14), transparent 70%);
     pointer-events: none;
   }
+  .hero-dots {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s var(--ease-out);
+    mask-image: radial-gradient(ellipse 100% 95% at 55% 40%, #000 45%, transparent 90%);
+  }
+  .hero.has-dots .hero-dots { opacity: 1; }
+  .blueprint { transition: opacity 0.8s var(--ease-out); }
+  .hero.has-dots .blueprint { opacity: 0; }
   .hero-grid {
     position: relative;
     z-index: 1;
