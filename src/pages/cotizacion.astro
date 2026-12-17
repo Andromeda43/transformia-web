@@ -875,15 +875,36 @@ import MainLayout from '../layouts/MainLayout.astro';
 </style>
 
 <script>
+  import { Marked } from 'marked';
+
+  // El cliente viene de la URL, así que solo se acepta un identificador simple (letras, números y guiones).
+  // Sin esto, un valor como "../../../../otro-usuario/repo/main/x" haría cargar Markdown de cualquier repositorio.
+  const CLIENTE_VALIDO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+  // El HTML incrustado en el Markdown se muestra como texto, nunca se ejecuta.
+  const escapar = (t: string) =>
+    t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const marked = new Marked({
+    renderer: {
+      html: ({ text }) => escapar(text),
+      link: ({ href, text }) => {
+        const seguro = /^(https?:|mailto:|tel:|\/|#)/i.test(href) ? href : '#';
+        return `<a href="${escapar(seguro)}" rel="noopener noreferrer">${escapar(text)}</a>`;
+      },
+      image: ({ href, text }) => (/^(https?:|\/)/i.test(href) ? `<img src="${escapar(href)}" alt="${escapar(text)}" loading="lazy">` : ''),
+    },
+  });
+
   document.addEventListener('DOMContentLoaded', async () => {
     // Obtener el cliente de la URL
     const params = new URLSearchParams(window.location.search);
-    const cliente = params.get('cliente') || 'ejemplo-cliente';
+    const pedido = (params.get('cliente') || 'ejemplo-cliente').toLowerCase();
+    const cliente = CLIENTE_VALIDO.test(pedido) && pedido.length <= 80 ? pedido : '';
     
     // Actualizar el ID del cliente en la interfaz
     const clientIdElement = document.getElementById('client-id');
     if (clientIdElement) {
-      clientIdElement.textContent = cliente;
+      clientIdElement.textContent = cliente || 'No válido';
     }
     
     // Establecer la fecha actual
@@ -900,31 +921,14 @@ import MainLayout from '../layouts/MainLayout.astro';
     const contentPanel = document.getElementById('cotizacion-content');
     const markdownContainer = document.getElementById('markdown-container');
     
-    // Cargar la librería marked para procesar Markdown
-    async function loadMarkedLibrary() {
-      return new Promise((resolve, reject) => {
-        if (window.marked) {
-          resolve(window.marked);
-          return;
-        }
-        
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
-        script.onload = () => resolve(window.marked);
-        script.onerror = () => reject(new Error('No se pudo cargar la librería marked'));
-        document.head.appendChild(script);
-      });
-    }
-    
     try {
-      // Cargar la librería marked
-      const marked = await loadMarkedLibrary();
-      
+      if (!cliente) throw new Error('Identificador de cliente no válido');
+
       // Simular tiempo de carga (en producción, quitar esto)
       await new Promise(resolve => setTimeout(resolve, 2000));
       
       // URL del archivo en GitHub
-      const url = `https://raw.githubusercontent.com/Andromeda43/transformia-web/refs/heads/main/src/cotizaciones/${cliente}.md`;
+      const url = `https://raw.githubusercontent.com/Andromeda43/transformia-web/refs/heads/main/src/cotizaciones/${encodeURIComponent(cliente)}.md`;
       
       // Intentar obtener el contenido
       const response = await fetch(url);
@@ -940,7 +944,7 @@ import MainLayout from '../layouts/MainLayout.astro';
       const md = await response.text();
       
       // Convertir el Markdown a HTML
-      const html = marked.parse(md);
+      const html = await marked.parse(md);
       
       // Actualizar el contenido
       if (markdownContainer) {
