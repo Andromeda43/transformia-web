@@ -1,5 +1,8 @@
 # Hero del home: "De la idea a la operación", mostrado y no solo dicho
 
+> **Reemplazado** el 2026-12-17 por [2026-12-17-hero-gradient-ascii-design.md](2026-12-17-hero-gradient-ascii-design.md): el hero ahora es solo texto sobre el fondo Gradient ASCII.
+
+
 **Fecha:** 2026-12-17
 **Estado:** propuesta para aprobar
 **Alcance:** solo el hero del home (`src/components/home/HomeHero.astro` y su visual). El resto del home no cambia.
