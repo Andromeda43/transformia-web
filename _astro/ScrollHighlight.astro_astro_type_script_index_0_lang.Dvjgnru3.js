@@ -1,0 +1,1 @@
+import{t as e}from"./gsap.CEHFfbjr.js";import{t}from"./ScrollTrigger.DLd8DrMi.js";import{n}from"./env.68p8_F51.js";e.registerPlugin(t),n||document.querySelectorAll(`[data-scroll-highlight]`).forEach(t=>{e.fromTo(t.querySelectorAll(`.sh-word`),{opacity:.16},{opacity:1,ease:`none`,stagger:.1,scrollTrigger:{trigger:t,start:`top 80%`,end:`bottom 45%`,scrub:!0}})});

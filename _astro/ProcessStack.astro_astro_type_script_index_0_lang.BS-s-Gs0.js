@@ -1,0 +1,1 @@
+import{t as e}from"./gsap.CEHFfbjr.js";import{t}from"./ScrollTrigger.DLd8DrMi.js";import{n}from"./env.68p8_F51.js";if(e.registerPlugin(t),!n){let t=e.utils.toArray(`[data-stack-card]`);t.forEach((n,r)=>{let i=t[r+1];i&&e.to(n,{scale:.94,opacity:.55,ease:`none`,scrollTrigger:{trigger:i,start:`top 85%`,end:`top 25%`,scrub:!0}})})}

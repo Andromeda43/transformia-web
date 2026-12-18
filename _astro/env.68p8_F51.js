@@ -1,0 +1,1 @@
+var e=window.matchMedia(`(prefers-reduced-motion: reduce)`).matches||new URLSearchParams(window.location.search).has(`sinmovimiento`),t=window.matchMedia(`(hover: hover) and (pointer: fine)`).matches;export{e as n,t};
