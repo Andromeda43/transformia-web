@@ -57,9 +57,18 @@ const palabras = ['software.', 'apps.', 'plataformas.', 'IA.'];
     if (canvas) {
       const ancho = window.matchMedia('(min-width: 768px)').matches;
       import('../../scripts/gradient-ascii').then(({ initGradientASCII }) => {
+        // Colores de la marca (tokens.css), de la sombra a la luz: sin rosa y con menos intensidad, para que el
+        // hero tenga el mismo tono que el resto de la página.
+        const css = getComputedStyle(document.documentElement);
+        const token = (n: string) => css.getPropertyValue(n).trim();
         const fondo = initGradientASCII(hero, canvas, {
-          colors: ['#7c3aed', '#f43f5e', '#7c3aed', '#ec4899'],
+          colors: [token('--surface-3'), token('--accent-strong'), token('--accent'), token('--accent-text')],
           shape: 'horizon',
+          gradientOpacity: 0.5,
+          glyphOpacity: 0.6,
+          glow: 0.12,
+          grain: 0.05,
+          density: 0.7,
           cellSize: ancho ? 18 : 15,
           fontFamily: '"Space Mono", ui-monospace, monospace',
           quieto,
@@ -100,9 +109,7 @@ const palabras = ['software.', 'apps.', 'plataformas.', 'IA.'];
     inset: 0;
     z-index: -1;
     /* Sin WebGL2 (o mientras carga) queda la misma luz, sin caracteres. */
-    background:
-      radial-gradient(ellipse 70% 55% at 50% 0%, rgba(236, 72, 153, 0.28), transparent 70%),
-      radial-gradient(ellipse 90% 70% at 30% 10%, rgba(124, 58, 237, 0.35), transparent 70%);
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--accent-rgb), 0.22), transparent 70%);
   }
   .hero.has-ascii .hero-bg { background: none; }
   .hero-ascii {
@@ -117,8 +124,8 @@ const palabras = ['software.', 'apps.', 'plataformas.', 'IA.'];
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(ellipse 46% 34% at 50% 52%, rgba(11, 11, 18, 0.72), rgba(11, 11, 18, 0.35) 60%, transparent 100%),
-      linear-gradient(180deg, rgba(11, 11, 18, 0.85) 0, transparent calc(var(--nav-height) + 2.5rem)),
+      radial-gradient(ellipse 46% 34% at 50% 52%, color-mix(in srgb, var(--bg) 72%, transparent), color-mix(in srgb, var(--bg) 35%, transparent) 60%, transparent 100%),
+      linear-gradient(180deg, color-mix(in srgb, var(--bg) 85%, transparent) 0, transparent calc(var(--nav-height) + 2.5rem)),
       linear-gradient(180deg, transparent 75%, var(--bg) 100%);
     pointer-events: none;
   }
@@ -141,10 +148,11 @@ const palabras = ['software.', 'apps.', 'plataformas.', 'IA.'];
     letter-spacing: -0.04em;
   }
   .hero-line { display: block; }
+  /* Mismo gradiente que .gradient-text del resto del sitio. */
   .hero-rot {
     display: inline-block;
-    color: #f3a6ff;
-    background: linear-gradient(100deg, #b794ff 0%, #ff7ab0 100%);
+    color: var(--accent-text);
+    background: linear-gradient(100deg, var(--text) 10%, var(--accent-text) 55%, var(--text) 95%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -168,8 +176,8 @@ const palabras = ['software.', 'apps.', 'plataformas.', 'IA.'];
     font-family: var(--font-mono);
     font-weight: 400;
     text-align: center;
-    color: #ff7ab0;
-    -webkit-text-fill-color: #ff7ab0;
+    color: var(--accent-text);
+    -webkit-text-fill-color: var(--accent-text);
     opacity: 0.9;
   }
 

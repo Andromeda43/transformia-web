@@ -11,14 +11,23 @@ const CIFRA = '=+xX0S8#@';
 const DESCIFRAR_S = 1.3;
 const CAMBIO_MS = 50;
 const ROTAR_CADA_S = 2.6;
-/** Gradiente de la palabra que rota, de violeta a rosa (letra por letra, porque cada una se mueve sola). */
-const DESDE = [0xb7, 0x94, 0xff];
-const HASTA = [0xff, 0x7a, 0xb0];
+/** Hex de un token de tokens.css, como [r, g, b]. */
+const rgb = (token: string, porDefecto: number[]) => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  const m = /^#([0-9a-f]{6})$/i.exec(v);
+  return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : porDefecto;
+};
+/** La palabra que rota lleva el mismo gradiente que .gradient-text (texto → acento → texto), letra por letra
+ *  porque cada una se mueve sola. */
+const CLARO = rgb('--text', [0xec, 0xec, 0xf2]);
+const ACENTO = rgb('--accent-text', [0xc9, 0x8b, 0xff]);
 
 const azar = () => CIFRA[Math.floor(Math.random() * CIFRA.length)];
 
 const colorEn = (t: number) => {
-  const c = DESDE.map((d, i) => Math.round(d + (HASTA[i] - d) * t));
+  // Igual que el gradiente del sitio: claro en 10 %, acento en 55 %, claro en 95 %.
+  const k = Math.max(0, 1 - Math.abs(t - 0.55) / 0.45);
+  const c = CLARO.map((d, i) => Math.round(d + (ACENTO[i] - d) * k));
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 };
 
