@@ -1,10 +1,10 @@
 // src/data/casosDeExito.ts
-// Casos publicados en el sitio. `publicado: false` mantiene el caso en datos pero lo saca de todas las listas
-// (Tesla GPS queda así hasta que el proyecto se entregue y se publique).
+// Casos publicados en el sitio. `publicado: false` mantiene el caso en datos pero lo saca de todas las listas.
 import type { ImageMetadata } from 'astro';
 import frigorinoquiaThumb from '../assets/casos-de-exito/frigorinoquia/screenshot-reporte-beneficio-animales.png';
+import teslaThumb from '../assets/casos-de-exito/tesla-gps/panel.png';
 
-export type CaseVisual = 'screenshot' | 'formulacion' | 'marketplace' | 'sitios' | 'propuesta' | 'plataforma';
+export type CaseVisual = 'screenshot' | 'formulacion' | 'marketplace' | 'sitios' | 'propuesta';
 
 export interface CasoDeExito {
   slug: string;
@@ -130,21 +130,22 @@ const todos: CasoDeExito[] = [
     slug: 'tesla-gps',
     cliente: 'Tesla GPS',
     industria: 'Instalación y monitoreo de GPS vehicular',
-    tipo: 'Plataforma web multirol',
+    tipo: 'Gestión operativa',
     relacion: 'cliente',
     status: 'ejecutado',
-    publicado: false,
+    publicado: true,
     featured: false,
-    titular: 'Una plataforma única para órdenes de servicio, clientes, vehículos e inventario serializado.',
+    titular: 'Cada GPS con su historia: qué equipo es, en qué vehículo quedó y quién firmó.',
     dolor: 'Operación dispersa en hojas de cálculo, sin trazabilidad de dispositivos ni alertas de renovación.',
-    solucion: 'Plataforma web con cinco roles y seguridad a nivel de datos.',
-    resultado: 'Cada cliente, vehículo, dispositivo y plan trazable en tiempo real.',
+    solucion: 'Un sistema a la medida: órdenes con firma digital, inventario por IMEI, planes y cinco roles con permisos en la base de datos.',
+    resultado: 'Cada cliente, vehículo, dispositivo y plan queda trazado en un solo lugar.',
     metricas: [
       { valor: '5', label: 'roles' },
-      { valor: '10', label: 'módulos' },
+      { valor: '16', label: 'módulos' },
     ],
     stack: ['React', 'TypeScript', 'Supabase', 'Cloudflare'],
-    visual: 'plataforma',
+    visual: 'screenshot',
+    image: teslaThumb,
   },
 ];
 

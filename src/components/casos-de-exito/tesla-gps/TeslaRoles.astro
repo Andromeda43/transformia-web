@@ -1,0 +1,100 @@
+---
+// "Cada rol ve lo suyo": el menú real del sistema, encendido según el rol elegido.
+import SectionHeader from '../../ui/SectionHeader.astro';
+
+const menu = ['Dashboard', 'Ingreso rápido', 'Órdenes', 'Clientes', 'Vehículos', 'Planes y renovaciones', 'Comercial', 'Inventario', 'Consulta rápida', 'Revisión de órdenes', 'Notificaciones', 'Reportes', 'Usuarios', 'Configuración'];
+const roles: { nombre: string; frase: string; ve: number[] }[] = [
+  { nombre: 'Administrador', frase: 'Ve toda la empresa.', ve: menu.map((_, i) => i) },
+  { nombre: 'Admin. de punto', frase: 'Maneja su sede.', ve: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] },
+  { nombre: 'Área comercial', frase: 'Vende y agenda.', ve: [0, 1, 2, 3, 4, 5, 7, 8, 10] },
+  { nombre: 'Soporte', frase: 'Asigna equipos y acompaña.', ve: [0, 2, 3, 4, 5, 8, 9, 10, 11, 13] },
+  { nombre: 'Técnico', frase: 'Solo sus órdenes. Nada más.', ve: [0, 2] },
+];
+const inicial = roles.length - 1;
+---
+
+<section class="section tr" data-roles>
+  <div class="container tr-grid">
+    <div class="tr-copy">
+      <SectionHeader eyebrow="Cinco roles" title="Cada quien ve lo suyo." lead="El permiso vive en la base de datos, no en la pantalla. Si se desactiva un usuario, pierde el acceso de inmediato." />
+      <div class="tr-botones" role="group" aria-label="Elige un rol" data-reveal>
+        {roles.map((r, i) => (
+          <button type="button" aria-pressed={i === inicial ? 'true' : 'false'} data-rol data-frase={r.frase} data-ve={r.ve.join(',')}>{r.nombre}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="tr-menu" data-reveal data-reveal-delay="0.1">
+      <p class="tr-frase" aria-live="polite">
+        <span data-frase-texto>{roles[inicial].frase}</span>
+        <span class="mono"><b data-cuenta>{roles[inicial].ve.length}</b> de {menu.length}</span>
+      </p>
+      <ul role="list">
+        {menu.map((m, i) => <li class:list={{ 've': roles[inicial].ve.includes(i) }} aria-hidden={roles[inicial].ve.includes(i) ? undefined : 'true'} data-item>{m}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 1.5rem + 4vw, 6rem); align-items: center; }
+  .tr-copy :global(.section-header) { margin-bottom: 2rem; }
+  .tr-botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tr-botones button {
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+  }
+  .tr-botones button:hover { color: var(--text); border-color: var(--text-muted); }
+  .tr-botones button[aria-pressed='true'] { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+
+  .tr-menu { padding: clamp(1.25rem, 0.9rem + 1.5vw, 2rem); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-1); }
+  .tr-frase { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: 1.1rem; margin-bottom: 1.1rem; border-bottom: 1px solid var(--border); font-size: 1.1rem; }
+  .tr-frase .mono { flex: none; font-size: 0.82rem; color: var(--text-muted); }
+  .tr-frase b { color: var(--signal); }
+  .tr-menu ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+  .tr-menu li {
+    padding: 0.6rem 0.85rem;
+    border: 1px dashed var(--border);
+    border-radius: 9px;
+    font-size: 0.92rem;
+    color: transparent;
+    transition: background-color 0.35s var(--d, 0ms), color 0.35s var(--d, 0ms), border-color 0.35s var(--d, 0ms);
+  }
+  .tr-menu li:global(.ve) { border: 1px solid transparent; background: var(--surface-3); color: var(--text); }
+
+  @media (max-width: 900px) {
+    .tr-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) {
+    .tr-menu li { padding-inline: 0.6rem; font-size: 0.84rem; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-roles]').forEach((root) => {
+    const botones = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rol]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-item]'));
+    const frase = root.querySelector<HTMLElement>('[data-frase-texto]')!;
+    const cuenta = root.querySelector<HTMLElement>('[data-cuenta]')!;
+    items.forEach((li, i) => li.style.setProperty('--d', `${i * 18}ms`));
+
+    botones.forEach((b) =>
+      b.addEventListener('click', () => {
+        const ve = new Set((b.dataset.ve ?? '').split(',').map(Number));
+        botones.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        items.forEach((li, i) => {
+          li.classList.toggle('ve', ve.has(i));
+          if (ve.has(i)) li.removeAttribute('aria-hidden');
+          else li.setAttribute('aria-hidden', 'true');
+        });
+        frase.textContent = b.dataset.frase ?? '';
+        cuenta.textContent = String(ve.size);
+      }),
+    );
+  });
+</script>

@@ -180,7 +180,7 @@ export const servicios: Servicio[] = [
       'Monitoreo, respaldos y optimización',
     ],
     tecnologias: ['PostgreSQL', 'Supabase', 'Redis', 'MongoDB'],
-    casos: ['frigorinoquia', 'tracing-colombina'],
+    casos: ['frigorinoquia', 'tesla-gps', 'tracing-colombina'],
     seoTitle: 'Diseño y gestión de bases de datos | Transformia',
     seoDescription:
       'Diseño, migración y optimización de bases de datos PostgreSQL con seguridad por rol y funciones transaccionales para operaciones críticas.',

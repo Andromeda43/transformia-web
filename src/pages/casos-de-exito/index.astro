@@ -67,4 +67,8 @@ const crumbs = [
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
     gap: 1rem;
   }
+  /* Dos columnas: con cuatro casos no queda una tarjeta sola en la última fila. */
+  @media (min-width: 800px) {
+    .list .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>

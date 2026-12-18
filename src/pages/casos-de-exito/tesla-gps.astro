@@ -1,0 +1,143 @@
+---
+// src/pages/casos-de-exito/tesla-gps.astro — caso a la medida: una orden que el visitante cierra, los roles y el sistema por dentro.
+import MainLayout from '../../layouts/MainLayout.astro';
+import TeslaHero from '../../components/casos-de-exito/tesla-gps/TeslaHero.astro';
+import TeslaOrden from '../../components/casos-de-exito/tesla-gps/TeslaOrden.astro';
+import TeslaRoles from '../../components/casos-de-exito/tesla-gps/TeslaRoles.astro';
+import TeslaSistema from '../../components/casos-de-exito/tesla-gps/TeslaSistema.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Icon from '../../components/ui/Icon.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import { casosDeExito } from '../../data/casosDeExito';
+import { breadcrumbSchema } from '../../lib/seo/breadcrumb';
+
+
+const slug = 'tesla-gps';
+const crumbs = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Casos', path: '/casos-de-exito' },
+  { name: 'Tesla GPS', path: `/casos-de-exito/${slug}` },
+];
+const idx = casosDeExito.findIndex((c) => c.slug === slug);
+const siguiente = casosDeExito[(idx + 1) % casosDeExito.length];
+
+const resultados = [
+  { valor: '1', sufijo: '', label: 'cierre instala el equipo, descuenta bodega y guarda las firmas' },
+  { valor: '0', sufijo: '', label: 'órdenes borradas: se cancelan con motivo y quedan en el historial' },
+  { valor: '100', sufijo: ' %', label: 'de los GPS y las SIM identificados uno a uno' },
+];
+const stack = ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Row Level Security', 'Edge Functions', 'Cloudflare'];
+---
+
+<MainLayout
+  title="Tesla GPS — Caso de éxito | Transformia"
+  description="Sistema de gestión a la medida para una empresa de GPS vehicular en Cali: órdenes con firma digital, inventario por IMEI, planes y cinco roles."
+  jsonLd={[breadcrumbSchema(crumbs, Astro.site!)]}
+>
+  <TeslaHero crumbs={crumbs} />
+  <TeslaOrden />
+  <TeslaRoles />
+  <TeslaSistema />
+
+  <section class="section res">
+    <div class="container">
+      <SectionHeader eyebrow="El resultado" title="Nada se pierde entre la bodega y el carro." />
+
+      <dl class="res-stats">
+        {resultados.map((r) => (
+          <div class="res-stat" data-reveal>
+            <dd data-count={r.valor} data-decimals={r.decimales} data-suffix={r.sufijo}>
+              {r.valor.replace('.', ',')}{r.sufijo}
+            </dd>
+            <dt>{r.label}</dt>
+          </div>
+        ))}
+      </dl>
+
+
+      <div class="res-stack" data-reveal>
+        <span class="mono">Stack</span>
+        <ul role="list">{stack.map((t) => <li class="mono">{t}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  {siguiente && siguiente.slug !== slug && (
+    <section class="container next-wrap">
+      <a href={`/casos-de-exito/${siguiente.slug}`} class="next" data-reveal>
+        <span class="mono next-label">Siguiente caso</span>
+        <span class="next-name">{siguiente.nombreCorto ?? siguiente.cliente}</span>
+        <span class="next-type">{siguiente.tipo}</span>
+        <span class="next-arrow"><Icon name="arrow" size={22} /></span>
+      </a>
+    </section>
+  )}
+
+  <CallToAction title="¿Tu operación tiene un problema parecido?" />
+</MainLayout>
+
+<style>
+  .res-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
+  }
+  .res-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.75rem 1.5rem 1.75rem 0;
+  }
+  .res-stat + .res-stat { padding-left: 1.5rem; border-left: 1px solid var(--border); }
+  .res-stat dd {
+    font-size: clamp(2.6rem, 1.8rem + 3vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .res-stat:nth-child(2) dd { color: var(--signal); }
+  .res-stat dt { max-width: 28ch; color: var(--text-muted); }
+
+
+  .res-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 2rem; }
+  .res-stack > span { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+  .res-stack ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .res-stack li { padding: 0.25rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-pill); font-size: 0.75rem; color: var(--text-muted); }
+
+  .next-wrap { padding-block: 0 clamp(4rem, 3rem + 4vw, 6rem); }
+  .next {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'label arrow' 'name arrow' 'type arrow';
+    gap: 0.25rem 1.5rem;
+    align-items: center;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    transition: border-color 0.3s, background-color 0.3s;
+  }
+  .next:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .next-label { grid-area: label; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+  .next-name { grid-area: name; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); font-weight: 600; letter-spacing: -0.03em; }
+  .next-type { grid-area: type; color: var(--text-muted); }
+  .next-arrow {
+    grid-area: arrow;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    transition: transform 0.3s;
+  }
+  .next:hover .next-arrow { transform: translateX(4px); }
+
+  @media (max-width: 800px) {
+    .res-stats { grid-template-columns: 1fr; }
+    .res-stat, .res-stat + .res-stat { padding: 1.25rem 0; border-left: 0; border-bottom: 1px solid var(--border); }
+  }
+</style>

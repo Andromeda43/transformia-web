@@ -1,0 +1,129 @@
+---
+// "El sistema por dentro": pantallas reales de la aplicación, cargadas con datos inventados.
+import { Image } from 'astro:assets';
+import SectionHeader from '../../ui/SectionHeader.astro';
+import Icon, { type IconName } from '../../ui/Icon.astro';
+import orden from '../../../assets/casos-de-exito/tesla-gps/orden.png';
+import unidades from '../../../assets/casos-de-exito/tesla-gps/unidades-gps.png';
+import planes from '../../../assets/casos-de-exito/tesla-gps/planes.png';
+import celInicio from '../../../assets/casos-de-exito/tesla-gps/celular-inicio.png';
+import celOrden from '../../../assets/casos-de-exito/tesla-gps/celular-orden.png';
+import celCierre from '../../../assets/casos-de-exito/tesla-gps/celular-cierre.png';
+import celFirma from '../../../assets/casos-de-exito/tesla-gps/celular-firma.png';
+
+const tabs: { icon: IconName; label: string; frase: string; img?: ImageMetadata; alt?: string }[] = [
+  { icon: 'file', label: 'Órdenes', frase: 'Cliente, vehículo, plan, equipo y responsables en una sola ficha.', img: orden, alt: 'Ficha de una orden de servicio con cliente, vehículo, plan, técnico y accesorios' },
+  { icon: 'database', label: 'Inventario', frase: 'Cada GPS por su IMEI: en bodega, asignado, instalado o de baja.', img: unidades, alt: 'Inventario de unidades GPS con IMEI, estado y vehículo donde están instaladas' },
+  { icon: 'sync', label: 'Planes', frase: 'Cada vencimiento a la vista, antes de que el cliente se pierda.', img: planes, alt: 'Listado de planes de monitoreo con modalidad, valor, inicio y vencimiento' },
+  { icon: 'smartphone', label: 'En el celular', frase: 'El técnico trabaja y cierra desde la calle. El cliente firma por enlace.' },
+];
+const phones = [
+  { src: celInicio, alt: 'Inicio del técnico con sus órdenes en curso' },
+  { src: celOrden, alt: 'Orden de servicio abierta en el celular del técnico' },
+  { src: celCierre, alt: 'Formulario de cierre de la orden en el celular' },
+  { src: celFirma, alt: 'Pantalla de firma remota que abre el cliente desde un enlace' },
+];
+---
+
+<section class="section section--surface ts" data-ts>
+  <div class="container">
+    <SectionHeader eyebrow="El sistema por dentro" title="Así se ve en el día a día." lead="Pantallas reales del sistema, con datos de ejemplo." />
+
+    <div class="ts-tabs" role="tablist" aria-label="Partes del sistema" data-reveal>
+      {tabs.map((t, i) => (
+        <button type="button" role="tab" id={`ts-tab-${i}`} aria-controls={`ts-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-ts-tab>
+          <Icon name={t.icon} size={16} />{t.label}
+        </button>
+      ))}
+    </div>
+
+    <div data-reveal>
+      {tabs.map((t, i) => (
+        <div class="ts-panel" role="tabpanel" id={`ts-panel-${i}`} aria-labelledby={`ts-tab-${i}`} hidden={i !== 0} data-ts-panel>
+          <p class="ts-frase" data-ts-anim>{t.frase}</p>
+          {t.img ? (
+            <figure class="ts-shot" data-ts-anim>
+              <Image src={t.img} alt={t.alt!} widths={[700, 1100, 1700, 2400]} sizes="(max-width: 700px) 190vw, (max-width: 1200px) 94vw, 1136px" loading="lazy" />
+            </figure>
+          ) : (
+            <div class="ts-phones" tabindex="0" role="group" aria-label="Pantallas en el celular">
+              {phones.map((p) => (
+                <figure data-ts-anim><Image src={p.src} alt={p.alt} widths={[260, 520]} sizes="(max-width: 700px) 62vw, 250px" loading="lazy" /></figure>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ts-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.75rem; }
+  .ts-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .ts-tabs button:hover { color: var(--text); }
+  .ts-tabs button[aria-selected='true'] { background: var(--accent-strong); color: #fff; }
+  .ts-frase { margin-bottom: 1.5rem; max-width: 46ch; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem); line-height: 1.35; text-wrap: balance; }
+  .ts-shot { border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 0 0 1px var(--border-strong), 0 40px 80px -40px rgba(0, 0, 0, 0.9); }
+  .ts-shot :global(img) { display: block; width: 100%; height: auto; }
+  .ts-phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.8rem, 0.4rem + 1.4vw, 1.75rem); }
+  .ts-phones figure { padding: 5px; border-radius: 28px; background: var(--bg); box-shadow: 0 0 0 1px var(--border-strong); }
+  .ts-phones :global(img) { display: block; width: 100%; height: auto; border-radius: 23px; }
+
+  @media (max-width: 700px) {
+    .ts-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    .ts-tabs button { justify-content: center; border: 1px solid var(--border); }
+    /* En pantalla angosta la captura completa sería ilegible: se muestra el contenido, sin el menú lateral. */
+    .ts-shot :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 37% top; }
+    .ts-phones { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gutter)); padding: 1px var(--gutter) 1rem; scrollbar-width: none; }
+    .ts-phones figure { flex: 0 0 64%; scroll-snap-align: center; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { reduceMotion } from '../../../scripts/env';
+
+  document.querySelectorAll<HTMLElement>('[data-ts]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ts-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-ts-panel]'));
+    let current = 0;
+
+    const select = (i: number, focus = false) => {
+      if (i === current) return;
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(j === i));
+        t.tabIndex = j === i ? 0 : -1;
+      });
+      panels[current].hidden = true;
+      panels[i].hidden = false;
+      current = i;
+      if (focus) tabs[i].focus();
+      if (reduceMotion) return;
+      gsap.fromTo(
+        panels[i].querySelectorAll('[data-ts-anim]'),
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity' },
+      );
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        select((current + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length, true);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,504 @@
+---
+// "Sigue una orden": el visitante lleva una orden de servicio por sus cinco estados y la cierra con su firma.
+// Los estados, los roles y lo que ocurre al cerrar son los del sistema real; los datos son inventados.
+// La firma se dibuja en un canvas local: no se guarda ni se envía.
+import SectionHeader from '../../ui/SectionHeader.astro';
+import Icon, { type IconName } from '../../ui/Icon.astro';
+
+const pasos: { estado: string; rol: string; titulo: string; texto: string; accion?: string }[] = [
+  {
+    estado: 'Programada',
+    rol: 'Área comercial',
+    titulo: 'Se agenda la visita.',
+    texto: 'Cliente, vehículo, plan y técnico en un solo formulario. El vencimiento del plan se calcula solo.',
+    accion: 'Activar orden',
+  },
+  {
+    estado: 'Pendiente',
+    rol: 'Técnico',
+    titulo: '¿Cómo llegó el vehículo?',
+    texto: 'Se revisa antes de tocar un cable, con fotos si ya trae daños.',
+    accion: 'Registrar inspección',
+  },
+  {
+    estado: 'En revisión',
+    rol: 'Soporte',
+    titulo: 'Qué equipo va en qué carro.',
+    texto: 'Soporte propone el GPS por su IMEI y la SIM por su número. Sin IMEI, la orden no avanza.',
+    accion: 'Asignar GPS y SIM',
+  },
+  {
+    estado: 'En proceso',
+    rol: 'Cliente',
+    titulo: 'Ahora firma tú.',
+    texto: 'En la pantalla del técnico o desde tu celular, con un enlace y sin crear cuenta.',
+    accion: 'Cerrar orden',
+  },
+  {
+    estado: 'Cerrada',
+    rol: 'Sistema',
+    titulo: 'Cerrada. Esto pasó solo:',
+    texto: '',
+  },
+];
+
+// `paso` = índice del paso en el que la fila ya está escrita.
+const filas: { id: string; label: string; valor: string; paso: number }[] = [
+  { id: 'cliente', label: 'Cliente', valor: 'Transportes La Ceiba', paso: 0 },
+  { id: 'vehiculo', label: 'Vehículo', valor: 'TGP104 · Camión', paso: 0 },
+  { id: 'plan', label: 'Plan', valor: 'Anual', paso: 0 },
+  { id: 'tecnico', label: 'Técnico', valor: 'Camilo Rojas', paso: 0 },
+  { id: 'inspeccion', label: 'Inspección', valor: 'Sin daños al ingreso', paso: 2 },
+  { id: 'gps', label: 'GPS', valor: 'IMEI 860000000010427', paso: 3 },
+  { id: 'sim', label: 'SIM', valor: '300 000 0427', paso: 3 },
+  { id: 'firma', label: 'Firma', valor: '', paso: 4 },
+];
+
+const efectos: { icon: IconName; html: string }[] = [
+  { icon: 'route', html: 'El GPS y la SIM quedan <b>instalados en TGP104</b>.' },
+  { icon: 'database', html: 'Relé 12 V en bodega: <b>14 → <span data-stock>13</span></b>.' },
+  { icon: 'shield', html: 'El cierre se bloquea: <b>nadie lo edita ni lo borra</b>.' },
+  { icon: 'whatsapp', html: 'El comprobante queda <b>listo para WhatsApp</b>.' },
+];
+
+// Posición de cada estado sobre la ruta (viewBox 1000 × 150).
+const paradas = [[60, 110], [310, 50], [520, 100], [730, 40], [940, 90]];
+const ruta =
+  'M60 110H200Q220 110 220 90V70Q220 50 240 50H400Q420 50 420 70V80Q420 100 440 100H610Q630 100 630 80V60Q630 40 650 40H800Q820 40 820 60V70Q820 90 840 90H940';
+---
+
+<section class="section section--surface to" id="orden" data-orden>
+  <div class="container">
+    <SectionHeader eyebrow="Pruébalo" title="Sigue una orden. Ciérrala tú." />
+
+    <div class="ruta" data-reveal>
+      <svg viewBox="0 0 1000 150" fill="none" aria-hidden="true">
+        <g class="calles">
+          <path d="M0 50H1000M0 110H1000M130 0V150M220 0V150M420 0V150M630 0V150M820 0V150M0 20L1000 140" />
+        </g>
+        <path class="ruta-base" d={ruta} data-ruta />
+        <path class="ruta-hecha" d={ruta} data-ruta-hecha />
+        {paradas.map(([x, y]) => <circle class="parada" cx={x} cy={y} r="7" data-parada />)}
+        <g class="pin" data-pin transform="translate(60 110)">
+          <circle class="pin-halo" r="22" />
+          <circle class="pin-punto" r="9" />
+        </g>
+      </svg>
+      <ol class="estados" role="list" aria-label="Estados de la orden">
+        {pasos.map((p, i) => (
+          <li style={`--x:${paradas[i][0] / 10}%;--y:${paradas[i][1]}`} data-estado aria-current={i === 0 ? 'step' : undefined}>
+            <span>{p.estado}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="mesa" data-reveal>
+      <div class="pasos">
+        {pasos.map((p, i) => (
+          <div class="paso" data-paso>
+            <p class="paso-rol mono"><span class="paso-estado">{p.estado}</span>{p.rol}</p>
+            <h3 class="paso-titulo" tabindex="-1" data-paso-titulo>{p.titulo}</h3>
+            {p.texto && <p class="paso-texto">{p.texto}</p>}
+
+            {i === 3 && (
+              <div class="firma" data-firma>
+                <canvas class="firma-lienzo" data-firma-lienzo aria-label="Espacio para firmar con el dedo o el mouse" role="img"></canvas>
+                <span class="firma-guia mono" aria-hidden="true">firma aquí</span>
+                <div class="firma-pie">
+                  <button type="button" data-firma-ejemplo>Usar firma de ejemplo</button>
+                  <button type="button" data-firma-limpiar>Limpiar</button>
+                </div>
+              </div>
+            )}
+
+            {i === 4 && (
+              <ul class="efectos" role="list">
+                {efectos.map((e) => (
+                  <li data-efecto><span class="efecto-icono"><Icon name={e.icon} size={18} /></span><span set:html={e.html} /></li>
+                ))}
+              </ul>
+            )}
+
+            {p.accion && (
+              <button type="button" class="btn btn--primary paso-accion" data-avanzar data-track="tesla_orden" data-track-paso={p.estado}>
+                <span>{p.accion}</span><Icon name="arrow" class="icon-arrow" />
+              </button>
+            )}
+            {i === 3 && <p class="paso-nota">Tu firma no se guarda ni sale de tu navegador.</p>}
+            {i === 4 && (
+              <button type="button" class="btn btn--secondary paso-accion" data-reiniciar>
+                <Icon name="sync" /><span>Empezar otra vez</span>
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div class="exp">
+        <div class="exp-cabeza">
+          <div>
+            <p class="exp-tipo">Instalación de GPS</p>
+            <p class="exp-numero mono">ORD-2026-000123</p>
+          </div>
+          <span class="exp-sello mono" data-sello>Cerrada</span>
+        </div>
+        <dl class="exp-filas">
+          {filas.map((f) => (
+            <div data-fila={f.paso} class:list={{ 'fila-firma': f.id === 'firma' }}>
+              <dt>{f.label}</dt>
+              <dd>
+                {f.id === 'firma'
+                  ? <img alt="Firma del cliente" data-firma-img hidden />
+                  : <span data-valor>{f.valor}{f.id === 'plan' && <span data-vence></span>}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-aviso></p>
+  </div>
+</section>
+
+<style>
+  /* Ruta */
+  .ruta { position: relative; margin-bottom: clamp(2.25rem, 1.5rem + 2vw, 3.5rem); padding-bottom: 1.5rem; }
+  .ruta svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .calles path { stroke: var(--border); stroke-width: 1; opacity: 0.6; vector-effect: non-scaling-stroke; }
+  .calles { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .ruta-base { stroke: var(--border-strong); stroke-width: 4; vector-effect: non-scaling-stroke; }
+  .ruta-hecha { stroke: var(--accent); stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .parada { fill: var(--bg-elevated); stroke: var(--border-strong); stroke-width: 3; transition: stroke 0.3s, fill 0.3s; }
+  .parada.is-hecha { stroke: var(--accent); fill: var(--accent); }
+  .pin-punto { fill: var(--text); stroke: var(--accent); stroke-width: 5; }
+  .pin-halo { fill: rgba(var(--accent-rgb), 0.28); transform-box: fill-box; transform-origin: center; animation: pin-late 2.2s ease-out infinite; }
+  @keyframes pin-late { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+
+  .estados li {
+    position: absolute;
+    left: var(--x);
+    top: calc((100% - 1.5rem) * var(--y) / 150 + 1.1rem);
+    transform: translateX(-50%);
+    font-size: 0.9rem;
+    color: var(--text-subtle);
+    white-space: nowrap;
+    transition: color 0.3s;
+  }
+  .estados li.is-hecha { color: var(--text-muted); }
+  .estados li[aria-current] { color: var(--text); font-weight: 600; }
+
+  /* Paso + expediente */
+  .mesa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .pasos { display: grid; gap: 2.5rem; }
+  .to:global([data-activa]) .paso { grid-area: 1 / 1; }
+  .to:global([data-activa]) .paso:not(:global(.is-activo)) { visibility: hidden; opacity: 0; }
+  .paso { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; min-width: 0; }
+  .paso-rol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.78rem; color: var(--accent-text); }
+  .paso-estado { display: none; color: var(--text-muted); }
+  .paso-titulo { font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+  .paso-titulo:focus { outline: none; }
+  .paso-texto { max-width: 42ch; color: var(--text-muted); }
+  .paso-accion { margin-top: 0.5rem; }
+  .paso-accion:disabled { opacity: 0.45; cursor: not-allowed; }
+  .paso-nota { font-size: 0.82rem; color: var(--text-muted); }
+
+  /* Firma */
+  .firma { position: relative; width: 100%; max-width: 460px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-1); overflow: hidden; }
+  .firma-lienzo { display: block; width: 100%; height: 170px; touch-action: none; cursor: crosshair; }
+  .firma-guia {
+    position: absolute;
+    inset: 108px 1.25rem auto;
+    padding-top: 0.45rem;
+    border-top: 1px dashed var(--border-strong);
+    font-size: 0.72rem;
+    color: var(--text-subtle);
+    pointer-events: none;
+  }
+  .firma:global(.is-firmada) .firma-guia { color: transparent; }
+  .firma-pie { display: flex; justify-content: space-between; border-top: 1px solid var(--border); }
+  .firma-pie button { min-height: 44px; padding: 0 1rem; font-size: 0.86rem; color: var(--text-muted); }
+  .firma-pie button:hover { color: var(--text); }
+
+  /* Efectos del cierre */
+  .efectos { display: flex; flex-direction: column; gap: 0.9rem; margin-block: 0.4rem 0.6rem; }
+  .efectos li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.85rem; color: var(--text-muted); }
+  .efectos :global(b) { color: var(--text); font-weight: 600; }
+  .efecto-icono { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: rgba(var(--signal-rgb), 0.12); color: var(--signal); }
+
+  /* Expediente */
+  .exp { border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-1); overflow: hidden; }
+  .exp-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .exp-tipo { font-size: 0.86rem; color: var(--text-muted); }
+  .exp-numero { font-size: 1.1rem; color: var(--text); }
+  .exp-sello { padding: 0.35rem 0.7rem; border: 2px solid var(--signal); border-radius: 6px; font-size: 0.82rem; font-weight: 700; color: var(--signal); transform: rotate(-5deg); }
+  .to:global([data-activa]) .exp-sello:not(:global(.is-visible)) { visibility: hidden; }
+  .exp-filas { padding: 0.5rem 1.5rem 1rem; }
+  .exp-filas > div { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; min-height: 46px; border-bottom: 1px solid var(--border); }
+  .exp-filas > div:last-child { border-bottom: 0; }
+  .exp-filas dt { font-size: 0.86rem; color: var(--text-muted); }
+  .exp-filas dd { position: relative; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+  .exp-filas .fila-firma { min-height: 76px; }
+  .exp-filas img { display: block; height: 64px; width: auto; max-width: 100%; object-fit: contain; object-position: left; }
+  .exp-filas img[hidden] { display: none; }
+  .to:global([data-activa]) .exp-filas > div:not(:global(.is-llena)) dd > span { visibility: hidden; }
+  .to:global([data-activa]) .exp-filas > div:not(:global(.is-llena)) dd::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 40%;
+    border-top: 2px dotted var(--border-strong);
+  }
+
+  @media (max-width: 860px) {
+    .mesa { grid-template-columns: 1fr; }
+    .to:global([data-activa]) .paso:not(:global(.is-activo)) { display: none; }
+  }
+  @media (max-width: 700px) {
+    .ruta { padding-bottom: 0; }
+    .estados { display: none; }
+    .paso-estado { display: inline; }
+    .paso-estado::after { content: '·'; margin-left: 0.6rem; }
+    .parada { r: 14px; stroke-width: 6; }
+    .pin-punto { r: 18px; stroke-width: 10; }
+    .pin-halo { r: 46px; }
+    .calles { display: none; }
+    .paso-accion { width: 100%; justify-content: center; }
+    .exp-cabeza, .exp-filas { padding-inline: 1.1rem; }
+    .exp-filas > div { grid-template-columns: 5.5rem 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pin-halo { animation: none; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { reduceMotion } from '../../../scripts/env';
+
+  const FIRMA_EJEMPLO =
+    'M30 92C48 40 70 22 74 44C78 68 44 112 62 104C82 94 92 62 104 66C114 70 98 96 110 94C124 92 130 64 142 66C152 68 140 94 154 92C176 88 178 30 194 30C206 32 176 104 190 100C208 94 214 64 230 66C244 70 226 98 244 94C270 88 288 72 330 70';
+
+  function iniciar(root: HTMLElement) {
+    const todos = <T extends Element>(s: string) => Array.from(root.querySelectorAll<T>(s));
+    const uno = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+
+    const pasos = todos<HTMLElement>('[data-paso]');
+    const titulos = todos<HTMLElement>('[data-paso-titulo]');
+    const estados = todos<HTMLElement>('[data-estado]');
+    const paradas = todos<SVGCircleElement>('[data-parada]');
+    const filas = todos<HTMLElement>('[data-fila]');
+    const efectos = todos<HTMLElement>('[data-efecto]');
+    const ruta = uno<SVGPathElement>('[data-ruta]');
+    const hecha = uno<SVGPathElement>('[data-ruta-hecha]');
+    const pin = uno<SVGGElement>('[data-pin]');
+    const sello = uno<HTMLElement>('[data-sello]');
+    const stock = uno<HTMLElement>('[data-stock]');
+    const img = uno<HTMLImageElement>('[data-firma-img]');
+    const aviso = uno<HTMLElement>('[data-aviso]');
+    const cerrar = pasos[3].querySelector<HTMLButtonElement>('[data-avanzar]')!;
+
+    // El plan anual vence dentro de un año exacto, contado desde hoy.
+    const vence = new Date();
+    vence.setFullYear(vence.getFullYear() + 1);
+    uno('[data-vence]').textContent = ` · vence ${vence.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+
+    /* Ruta: longitud recorrida hasta cada estado */
+    const largo = ruta.getTotalLength();
+    const distancias = paradas.map((c) => {
+      const x = c.cx.baseVal.value;
+      const y = c.cy.baseVal.value;
+      let mejor = 0;
+      let menor = Infinity;
+      for (let l = 0; l <= largo; l += 2) {
+        const p = ruta.getPointAtLength(l);
+        const d = (p.x - x) ** 2 + (p.y - y) ** 2;
+        if (d < menor) [menor, mejor] = [d, l];
+      }
+      return mejor;
+    });
+    const viaje = { l: 0 };
+    const pintarRuta = () => {
+      const p = ruta.getPointAtLength(viaje.l);
+      pin.setAttribute('transform', `translate(${p.x} ${p.y})`);
+      // Se recorta con getPointAtLength: el trazo no escala, así que un dasharray en px no coincidiría.
+      let d = 'M60 110';
+      for (let l = 0; l < viaje.l; l += 4) {
+        const q = ruta.getPointAtLength(l);
+        d += `L${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+      }
+      hecha.setAttribute('d', `${d}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+    };
+
+    /* Firma */
+    const caja = uno<HTMLElement>('[data-firma]');
+    const lienzo = uno<HTMLCanvasElement>('[data-firma-lienzo]');
+    const ctx = lienzo.getContext('2d')!;
+    let trazado = 0;
+    let ultimo: { x: number; y: number } | null = null;
+    let contorno = { x0: Infinity, y0: Infinity, x1: 0, y1: 0 };
+    const abarcar = (x: number, y: number) => {
+      contorno = { x0: Math.min(contorno.x0, x), y0: Math.min(contorno.y0, y), x1: Math.max(contorno.x1, x), y1: Math.max(contorno.y1, y) };
+    };
+    /** La firma recortada a su contorno, para que llene el espacio del expediente. */
+    const recortar = () => {
+      const k = lienzo.width / lienzo.clientWidth;
+      const m = 4;
+      const x = Math.max(0, contorno.x0 - m);
+      const y = Math.max(0, contorno.y0 - m);
+      const w = Math.min(lienzo.clientWidth, contorno.x1 + m) - x;
+      const h = Math.min(lienzo.clientHeight, contorno.y1 + m) - y;
+      const copia = document.createElement('canvas');
+      copia.width = Math.max(1, Math.round(w * k));
+      copia.height = Math.max(1, Math.round(h * k));
+      copia.getContext('2d')!.drawImage(lienzo, x * k, y * k, w * k, h * k, 0, 0, copia.width, copia.height);
+      return copia.toDataURL('image/png');
+    };
+
+    const preparar = () => {
+      const r = lienzo.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      lienzo.width = Math.round(r.width * dpr);
+      lienzo.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = getComputedStyle(lienzo).color;
+    };
+    const marcar = (si: boolean) => {
+      caja.classList.toggle('is-firmada', si);
+      cerrar.disabled = !si;
+    };
+    const limpiar = () => {
+      preparar();
+      trazado = 0;
+      contorno = { x0: Infinity, y0: Infinity, x1: 0, y1: 0 };
+      marcar(false);
+    };
+    const punto = (e: PointerEvent) => {
+      const r = lienzo.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    lienzo.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      lienzo.setPointerCapture(e.pointerId);
+      ultimo = punto(e);
+      abarcar(ultimo.x, ultimo.y);
+    });
+    lienzo.addEventListener('pointermove', (e) => {
+      if (!ultimo) return;
+      const eventos = e.getCoalescedEvents?.() ?? [];
+      for (const ev of eventos.length ? eventos : [e]) {
+        const p = punto(ev);
+        ctx.beginPath();
+        ctx.moveTo(ultimo.x, ultimo.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        trazado += Math.hypot(p.x - ultimo.x, p.y - ultimo.y);
+        ultimo = p;
+        abarcar(p.x, p.y);
+      }
+      // Un toque suelto no es una firma.
+      if (trazado > 60) marcar(true);
+    });
+    const soltar = () => (ultimo = null);
+    lienzo.addEventListener('pointerup', soltar);
+    lienzo.addEventListener('pointercancel', soltar);
+    uno('[data-firma-limpiar]').addEventListener('click', limpiar);
+    uno('[data-firma-ejemplo]').addEventListener('click', () => {
+      limpiar();
+      const r = lienzo.getBoundingClientRect();
+      ctx.save();
+      const dx = (r.width - 360) / 2;
+      ctx.translate(dx, 10);
+      ctx.stroke(new Path2D(FIRMA_EJEMPLO));
+      ctx.restore();
+      abarcar(dx + 30, 30);
+      abarcar(dx + 330, 122);
+      marcar(true);
+    });
+
+    /* Estados */
+    let actual = 0;
+    const ir = (i: number, enfocar = true) => {
+      const atras = i < actual;
+      actual = i;
+      root.dataset.activa = String(i);
+      pasos.forEach((p, j) => p.classList.toggle('is-activo', j === i));
+      estados.forEach((el, j) => {
+        el.classList.toggle('is-hecha', j < i);
+        if (j === i) el.setAttribute('aria-current', 'step');
+        else el.removeAttribute('aria-current');
+      });
+      paradas.forEach((c, j) => c.classList.toggle('is-hecha', j <= i));
+      const nuevas = filas.filter((f) => Number(f.dataset.fila) <= i && !f.classList.contains('is-llena'));
+      filas.forEach((f) => f.classList.toggle('is-llena', Number(f.dataset.fila) <= i));
+      sello.classList.toggle('is-visible', i === 4);
+      stock.textContent = '13';
+      if (i === 3) limpiar();
+      if (i < 4) img.hidden = true;
+
+      if (enfocar) {
+        titulos[i].focus({ preventScroll: true });
+        aviso.textContent = `Orden ${estados[i].textContent?.trim().toLowerCase()}.`;
+        // En pantallas angostas el paso puede quedar fuera de vista al cambiar de alto.
+        const r = pasos[i].getBoundingClientRect();
+        if (r.top < 80 || r.top > window.innerHeight * 0.7) pasos[i].scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+
+      gsap.killTweensOf(viaje);
+      if (reduceMotion || !enfocar || atras) {
+        viaje.l = distancias[i];
+        pintarRuta();
+        if (reduceMotion || !enfocar) return;
+      } else {
+        gsap.to(viaje, { l: distancias[i], duration: 1.1, ease: 'power2.inOut', onUpdate: pintarRuta });
+      }
+      gsap.fromTo(pasos[i].children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity' });
+      if (nuevas.length) {
+        gsap.fromTo(
+          nuevas.map((f) => f.querySelector('dd')),
+          { clipPath: 'inset(0 100% 0 0)' },
+          { clipPath: 'inset(0 0% 0 0)', duration: 0.6, delay: 0.25, stagger: 0.12, ease: 'power2.out', clearProps: 'clipPath' },
+        );
+      }
+      if (i === 4) {
+        const n = { v: 14 };
+        stock.textContent = '14';
+        gsap.timeline({ delay: 0.5 })
+          .fromTo(sello, { opacity: 0, scale: 2.2, rotation: -14 }, { opacity: 1, scale: 1, rotation: -5, duration: 0.35, ease: 'power3.in', clearProps: 'all' })
+          .fromTo(efectos, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.45, stagger: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' }, 0)
+          .to(n, { v: 13, duration: 0.3, onUpdate: () => (stock.textContent = String(Math.round(n.v))) }, 0.7);
+      }
+    };
+
+    todos<HTMLButtonElement>('[data-avanzar]').forEach((b, i) =>
+      b.addEventListener('click', () => {
+        if (i === 3) {
+          img.src = recortar();
+          img.hidden = false;
+        }
+        ir(i + 1);
+      }),
+    );
+    uno('[data-reiniciar]').addEventListener('click', () => ir(0));
+    ir(0, false);
+
+    // Si el lienzo cambia de ancho, la firma se deformaría: se pide de nuevo.
+    let ancho = lienzo.clientWidth;
+    new ResizeObserver(() => {
+      if (lienzo.clientWidth === ancho) return;
+      ancho = lienzo.clientWidth;
+      if (actual === 3) limpiar();
+    }).observe(lienzo);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-orden]').forEach(iniciar);
+</script>
